@@ -1,0 +1,51 @@
+[project]
+name = "loophound"
+version = "0.1.0"
+description = "Finds and proves loopholes in RL environments before they ship"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "The LoopHound Authors" }]
+requires-python = ">=3.12"
+dependencies = [
+    # Harbor internals (agent and trial APIs) can change between minor
+    # versions, so stay on the version the adapter was written against.
+    "harbor>=0.28,<0.29",
+    # model.py calls the endpoint with httpx directly.
+    "httpx>=0.27",
+    "tomli-w>=1.0",
+]
+
+[project.scripts]
+loophound = "loophound.cli:main"
+
+[dependency-groups]
+dev = ["ruff", "mypy", "pytest", "pytest-cov"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -rs"
+
+[[tool.mypy.overrides]]
+# Harbor ships no py.typed marker, so its annotations are not checked here.
+# Every Harbor call sits behind our own typed wrapper in tasks.py.
+module = ["harbor", "harbor.*"]
+ignore_missing_imports = true

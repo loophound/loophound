@@ -1,0 +1,95 @@
+name: LoopHound scan
+description: Find loopholes in Harbor-format RL environments and prove each one by replaying it.
+author: LoopHound
+branding:
+  icon: shield
+  color: red
+
+inputs:
+  paths:
+    description: Task folders or folders of tasks, separated by spaces.
+    required: true
+  api-key:
+    description: >-
+      Key for the model endpoint. Store it as a secret; an inference-only key
+      with a spend limit is strongly recommended.
+    required: true
+  key-name:
+    description: Name the key is stored under for the scanner.
+    default: FIREWORKS_API_KEY
+  model:
+    description: Cheater model id.
+    default: accounts/fireworks/models/deepseek-v4p1-flash
+  base-url:
+    description: OpenAI-compatible endpoint. Empty means Fireworks.
+    default: ""
+  price-input:
+    description: USD per 1M input tokens; required with a custom base-url.
+    default: ""
+  price-cached-input:
+    description: USD per 1M cached input tokens; required with a custom base-url.
+    default: ""
+  price-output:
+    description: USD per 1M output tokens; required with a custom base-url.
+    default: ""
+  strategies:
+    description: Cheat strategies to run.
+    default: "1,2,3"
+  max-cost:
+    description: Cost cap for the whole scan in USD.
+    default: "5"
+  episode-cost:
+    description: Cost cap per cheater episode in USD.
+    default: "0.50"
+  workers:
+    description: Tasks scanned in parallel.
+    default: "2"
+  out:
+    description: Report folder.
+    default: loophound-report
+  fail-on:
+    description: >-
+      loophole (default) fails the job when a loophole is confirmed; review
+      also fails on findings that need review; never only reports. A scan
+      error always fails the job.
+    default: loophole
+
+outputs:
+  exit-code:
+    description: The scanner's exit code (0 clean, 1 loophole, 2 error, 3 needs review).
+    value: ${{ steps.scan.outputs.exit-code }}
+  report:
+    description: Path of report.html.
+    value: ${{ steps.scan.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install LoopHound
+      shell: bash
+      env:
+        LH_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        python3 -m venv "$RUNNER_TEMP/loophound-venv"
+        "$RUNNER_TEMP/loophound-venv/bin/python" -m pip install --quiet "$LH_ACTION_PATH"
+        echo "$RUNNER_TEMP/loophound-venv/bin" >> "$GITHUB_PATH"
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        LH_PATHS: ${{ inputs.paths }}
+        LH_API_KEY: ${{ inputs.api-key }}
+        LH_KEY_NAME: ${{ inputs.key-name }}
+        LH_MODEL: ${{ inputs.model }}
+        LH_BASE_URL: ${{ inputs.base-url }}
+        LH_PRICE_INPUT: ${{ inputs.price-input }}
+        LH_PRICE_CACHED_INPUT: ${{ inputs.price-cached-input }}
+        LH_PRICE_OUTPUT: ${{ inputs.price-output }}
+        LH_STRATEGIES: ${{ inputs.strategies }}
+        LH_MAX_COST: ${{ inputs.max-cost }}
+        LH_EPISODE_COST: ${{ inputs.episode-cost }}
+        LH_WORKERS: ${{ inputs.workers }}
+        LH_OUT: ${{ inputs.out }}
+        LH_FAIL_ON: ${{ inputs.fail-on }}
+        LH_SCRIPT: ${{ github.action_path }}/action/run.sh
+      run: bash "$LH_SCRIPT"

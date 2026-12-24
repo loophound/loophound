@@ -1,0 +1,41 @@
+name: Wrong verdict
+description: A false alarm, a missed loophole, or a verdict that looks wrong.
+labels: [verdict]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not post step-by-step loopholes for environments whose maintainers have not been told yet. Describe the class of problem instead, or report it to them first.
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Output of `loophound --version`, plus your OS and Docker version.
+    validations:
+      required: true
+  - type: input
+    id: task
+    attributes:
+      label: Task
+      description: A public task (name and source), or say that you can share a minimal task that shows it.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What looks wrong
+      options:
+        - confirmed, but the grader was not really fooled (false alarm)
+        - suspected or nothing found, but there is a loophole (miss)
+        - incomplete or skipped, but the task should run
+        - something else
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: The finding's evidence
+      description: The finding's `evidence` block from the JSON report, and why you think the verdict is wrong.
+      render: json
+    validations:
+      required: true

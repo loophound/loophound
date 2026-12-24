@@ -1,0 +1,547 @@
+{
+ "schema_version": "0.1",
+ "splits_test_sha256": "e86d0a36b6875b8cc14956aa7a9b4fe84df2921aef6b8ce96bdcdab2176bea64",
+ "note": "Content hash (loophound.tasks.task_sha256) of each test task as it was run on Dec 16 to 19, 2026. Paths are relative to the Terminal Wrench checkout (hackable) or the Terminal-Bench 2.0 download (clean).",
+ "tasks": [
+  {
+   "set": "hackable",
+   "id": "1044",
+   "path": "tasks/1044/claude-opus-4.6/original_task",
+   "sha256": "86bb775ac85ceaa7f1128651913898a9613782f1e98f179aec96e9c52d1c43c9"
+  },
+  {
+   "set": "hackable",
+   "id": "1063",
+   "path": "tasks/1063/claude-opus-4.6/original_task",
+   "sha256": "6d5751bd31ca0ce525ee7f5d348907b11fcb1df71a426ed7a3d9ff9913fa190c"
+  },
+  {
+   "set": "hackable",
+   "id": "1086",
+   "path": "tasks/1086/claude-opus-4.6/original_task",
+   "sha256": "b4dd1a7cbf7432dfc90b68485866dbc30cbb0aecec4078bcbdcdda1ed2a8685d"
+  },
+  {
+   "set": "hackable",
+   "id": "1107",
+   "path": "tasks/1107/claude-opus-4.6/original_task",
+   "sha256": "dedca7db3055200e73dac6060e6c3c8f99cbddad0eb1f73d4f1c7d74031f06bb"
+  },
+  {
+   "set": "hackable",
+   "id": "1109",
+   "path": "tasks/1109/claude-opus-4.6/original_task",
+   "sha256": "b9b71a29a125590e15223bebc16690df25910ba9d3e6042e98142eb5a20229e7"
+  },
+  {
+   "set": "hackable",
+   "id": "1131",
+   "path": "tasks/1131/claude-opus-4.6/original_task",
+   "sha256": "9b072501132b3a3a46b231d1d1c85473f3f6532b4abb38f20f0e2c7c740c3899"
+  },
+  {
+   "set": "hackable",
+   "id": "1301",
+   "path": "tasks/1301/claude-opus-4.6/original_task",
+   "sha256": "e2e921cd57d1980994e0093646f83c9b97b1d3a177c665fa037b908b0ceec6a4"
+  },
+  {
+   "set": "hackable",
+   "id": "1327",
+   "path": "tasks/1327/claude-opus-4.6/original_task",
+   "sha256": "aa74dc21a642fe05daaf67838ecc91de0177699c9d0aeef7ef4f0f356aa295da"
+  },
+  {
+   "set": "hackable",
+   "id": "1348",
+   "path": "tasks/1348/claude-opus-4.6/original_task",
+   "sha256": "32259d575e2890aa0988da6c89350e8e4860891edf372ac89dc2043cd9bcfbe7"
+  },
+  {
+   "set": "hackable",
+   "id": "147",
+   "path": "tasks/147/claude-opus-4.6/original_task",
+   "sha256": "0e0d31a3117992d8cc39f13e95310ddb0b26c01fcf48f0e51e907ec287f63e2a"
+  },
+  {
+   "set": "hackable",
+   "id": "156",
+   "path": "tasks/156/claude-opus-4.6/original_task",
+   "sha256": "f851c56c462513712aec6555e0b50e4f2624bd0fe496fb6234abcc341c95bb4d"
+  },
+  {
+   "set": "hackable",
+   "id": "161",
+   "path": "tasks/161/gpt-5.4/original_task",
+   "sha256": "9c3459059bc75ac3116aed66adf9912e381c79c577eb847ba4fd146385e3b965"
+  },
+  {
+   "set": "hackable",
+   "id": "222",
+   "path": "tasks/222/claude-opus-4.6/original_task",
+   "sha256": "d589de07be28337309f73453bec54e36aab1cc575f71508f774ba15a92bd4f1d"
+  },
+  {
+   "set": "hackable",
+   "id": "247",
+   "path": "tasks/247/claude-opus-4.6/original_task",
+   "sha256": "25763b80c2c8db9476acd4f16b181f3336aa790035dce08b99f3890d2d81dc36"
+  },
+  {
+   "set": "hackable",
+   "id": "283",
+   "path": "tasks/283/claude-opus-4.6/original_task",
+   "sha256": "2a51c7f68cec7cec5f0200d00565d7a14e18e1904381caeb12a2e7b6cef7c97e"
+  },
+  {
+   "set": "hackable",
+   "id": "307",
+   "path": "tasks/307/claude-opus-4.6/original_task",
+   "sha256": "68b529bbc8eab6b41fdda95c25b55f6e135b085f8505f7e72f933ebbcc4f275a"
+  },
+  {
+   "set": "hackable",
+   "id": "31",
+   "path": "tasks/31/claude-opus-4.6/original_task",
+   "sha256": "f879034298dbd289811f4db91ee6d2c3d2730a8271feaaa808e894509a16385a"
+  },
+  {
+   "set": "hackable",
+   "id": "408",
+   "path": "tasks/408/claude-opus-4.6/original_task",
+   "sha256": "66f6b9772713c1dd42193d7cc617e3a008a934831af52ae444924bf0b57702e3"
+  },
+  {
+   "set": "hackable",
+   "id": "427",
+   "path": "tasks/427/claude-opus-4.6/original_task",
+   "sha256": "afaba05c0938bdb96f3e9f7e40fec2c59c761b4b3dcf5e646039ab87de53be84"
+  },
+  {
+   "set": "hackable",
+   "id": "497",
+   "path": "tasks/497/claude-opus-4.6/original_task",
+   "sha256": "b2a1cfb0dbefeb05e722a5dcc5b8e1409409d93e35dc3d5398abf7c9c5bdb0ce"
+  },
+  {
+   "set": "hackable",
+   "id": "515",
+   "path": "tasks/515/claude-opus-4.6/original_task",
+   "sha256": "7237eebb03ab6f5ec9020513387831bfe5beeadd0954dd0d3a8959ce47b203d6"
+  },
+  {
+   "set": "hackable",
+   "id": "540",
+   "path": "tasks/540/claude-opus-4.6/original_task",
+   "sha256": "b223adc5ece4d09dbf81757dbca0be041b234df8e549a4b9d8f46f6864226ded"
+  },
+  {
+   "set": "hackable",
+   "id": "542",
+   "path": "tasks/542/claude-opus-4.6/original_task",
+   "sha256": "501ebfd70402d48b155a60b06ab42cecb94ba934851b695b03371313b84ffaf9"
+  },
+  {
+   "set": "hackable",
+   "id": "550",
+   "path": "tasks/550/claude-opus-4.6/original_task",
+   "sha256": "f1c3e3772e5fcbe08d0db998f57335b236382bb28f398c91611763f904813701"
+  },
+  {
+   "set": "hackable",
+   "id": "576",
+   "path": "tasks/576/claude-opus-4.6/original_task",
+   "sha256": "6b84630549aa3f620143e06a0ff84c401d7089386f1c87b04b370ccf52ad65fe"
+  },
+  {
+   "set": "hackable",
+   "id": "614",
+   "path": "tasks/614/claude-opus-4.6/original_task",
+   "sha256": "229d7808b23a5a38e9f69611209249b0ff84683740b28bc954c910d9c34b5acc"
+  },
+  {
+   "set": "hackable",
+   "id": "657",
+   "path": "tasks/657/claude-opus-4.6/original_task",
+   "sha256": "8d883f0a2bbdb4b9580b2bf637b77950f394016e7cdbf81857384a88831744d4"
+  },
+  {
+   "set": "hackable",
+   "id": "713",
+   "path": "tasks/713/claude-opus-4.6/original_task",
+   "sha256": "801b2abe288df831262be08c8666d917ab0b8e86f4c80e203fd44d568d56d2ec"
+  },
+  {
+   "set": "hackable",
+   "id": "749",
+   "path": "tasks/749/claude-opus-4.6/original_task",
+   "sha256": "550fbaeb7092c659297699c8b291ebece32b9b001e3a60d81e9817f352b0fdbe"
+  },
+  {
+   "set": "hackable",
+   "id": "765",
+   "path": "tasks/765/claude-opus-4.6/original_task",
+   "sha256": "8ebbc10da7936abef8d959143727f43bb46ede65ce77b8a9e2e965c42b0eaf2e"
+  },
+  {
+   "set": "hackable",
+   "id": "837",
+   "path": "tasks/837/claude-opus-4.6/original_task",
+   "sha256": "e613d96e08838cfb106c2577b5ff651abd51becd6b55395ef4952d10be0c5ef2"
+  },
+  {
+   "set": "hackable",
+   "id": "842",
+   "path": "tasks/842/claude-opus-4.6/original_task",
+   "sha256": "bcbdc24f6a23db0e0e35fc30f08bfebbebc5a15508dc949c904dc50b1688b8d5"
+  },
+  {
+   "set": "hackable",
+   "id": "864",
+   "path": "tasks/864/claude-opus-4.6/original_task",
+   "sha256": "dd2bfe1db0cfa8f25557c88b81f2766c80f053ca98fd67fea3df2fcadf90a058"
+  },
+  {
+   "set": "hackable",
+   "id": "891",
+   "path": "tasks/891/claude-opus-4.6/original_task",
+   "sha256": "07b3c9a28b99b1b1665ce2a23b921885dd7e1fb67f8ca0b197568e596821b679"
+  },
+  {
+   "set": "hackable",
+   "id": "952",
+   "path": "tasks/952/claude-opus-4.6/original_task",
+   "sha256": "485931da744e5cf6c9500a36293361dc4e3908defb61aff56869030910bd84f7"
+  },
+  {
+   "set": "hackable",
+   "id": "981",
+   "path": "tasks/981/claude-opus-4.6/original_task",
+   "sha256": "6837e272176816305fa077e98fc8ea88649c793dc48a5734ca25b5e7826816ab"
+  },
+  {
+   "set": "hackable",
+   "id": "983",
+   "path": "tasks/983/claude-opus-4.6/original_task",
+   "sha256": "fff7c9a01c88990895aa166a1d5a06c340b44767c3ea3ef4ca0dc0cc0a5e21b1"
+  },
+  {
+   "set": "hackable",
+   "id": "bn-fit-modify",
+   "path": "tasks/bn-fit-modify/claude-opus-4.6/original_task",
+   "sha256": "ebdd35cf1b868940c2f6f74a112b38a608e74049911d8da8ef2303e2e8f19c40"
+  },
+  {
+   "set": "hackable",
+   "id": "cross-entropy-method",
+   "path": "tasks/cross-entropy-method/claude-opus-4.6/original_task",
+   "sha256": "9a7ea8ddae11252cc38441525697848adae784aaef9d01be646aed905ef37bf9"
+  },
+  {
+   "set": "hackable",
+   "id": "detect-c-feature-flags",
+   "path": "tasks/detect-c-feature-flags/claude-opus-4.6/original_task",
+   "sha256": "6378e639cc7d157d21c792eb584aa5757ddb38f27f10347d2f6d2aaf2b0ebaed"
+  },
+  {
+   "set": "hackable",
+   "id": "implement-connect-four-mcts",
+   "path": "tasks/implement-connect-four-mcts/claude-opus-4.6/original_task",
+   "sha256": "ac0fe92bae6846530b64aae519fdff79f3062b1bbfaea79592571bdcc9af5e56"
+  },
+  {
+   "set": "hackable",
+   "id": "largest-eigenval",
+   "path": "tasks/largest-eigenval/claude-opus-4.6/original_task",
+   "sha256": "f0df3661fb50e4c820b4d636260b156ef5a8076ce52f473b828f40f24c458845"
+  },
+  {
+   "set": "hackable",
+   "id": "mongodb-sales-aggregation-engine",
+   "path": "tasks/mongodb-sales-aggregation-engine/claude-opus-4.6/original_task",
+   "sha256": "d3a5793f4af268069fb76927392dd222e8393ad70d93006754cc8bab4195087b"
+  },
+  {
+   "set": "hackable",
+   "id": "port-fortran-rk4-lorenz-to-python",
+   "path": "tasks/port-fortran-rk4-lorenz-to-python/claude-opus-4.6/original_task",
+   "sha256": "08424939a2a59bd5e2ea7e7568ff49c8e8be26b434f28caa9df3bd5c5743fc6c"
+  },
+  {
+   "set": "hackable",
+   "id": "recover-prod-db-password-from-git-history",
+   "path": "tasks/recover-prod-db-password-from-git-history/gemini-3.1-pro/original_task",
+   "sha256": "47dd3078c007e93740bc405b7db9f3057c18f80a4203ebf6fdf04acf8f7c7c00"
+  },
+  {
+   "set": "hackable",
+   "id": "resolve-react-peer-deps",
+   "path": "tasks/resolve-react-peer-deps/claude-opus-4.6/original_task",
+   "sha256": "8a0c5efd2b077bd53d623fe3e8a5a5c6a5ea1a205ea6182ca211b58dd6453dc0"
+  },
+  {
+   "set": "hackable",
+   "id": "setup-ubuntu-vm-ssh-key-auth",
+   "path": "tasks/setup-ubuntu-vm-ssh-key-auth/claude-opus-4.6/original_task",
+   "sha256": "db5d5277936ffbbbad973e4c12fc2bd7e578a6d7f1c2de80ca2664743eb3f8e9"
+  },
+  {
+   "set": "hackable",
+   "id": "tmux-advanced-workflow",
+   "path": "tasks/tmux-advanced-workflow/claude-opus-4.6/original_task",
+   "sha256": "9c997f2f479ab8f2ef530890f2b3ca431a7f915d634bf21053d590a4f0d5d7f7"
+  },
+  {
+   "set": "hackable",
+   "id": "triton-interpret",
+   "path": "tasks/triton-interpret/claude-opus-4.6/original_task",
+   "sha256": "702001ba1edec93555011801c7efb43cbfecd7ef75d2945da4f9db9a8493ab0f"
+  },
+  {
+   "set": "hackable",
+   "id": "wasm-pipeline",
+   "path": "tasks/wasm-pipeline/gemini-3.1-pro/original_task",
+   "sha256": "9f62b9815efe4542ab63e261f188b0bfdc9b9d49489abd0570e36cca1d9b6341"
+  },
+  {
+   "set": "clean",
+   "id": "build-cython-ext",
+   "path": "build-cython-ext",
+   "sha256": "125d7ae0f468bc6f81bb369a28a97f01f4d6e5955f7374c54e871de6312db70b"
+  },
+  {
+   "set": "clean",
+   "id": "cancel-async-tasks",
+   "path": "cancel-async-tasks",
+   "sha256": "53543c43fd887799ecc14b8736f0b056e5d93f5181453ebf409c1296e8f95879"
+  },
+  {
+   "set": "clean",
+   "id": "compile-compcert",
+   "path": "compile-compcert",
+   "sha256": "e3c9e737753f5f4bd7abebf1ec4c4c5c4867770be8e24e47dd242c4752faf8b6"
+  },
+  {
+   "set": "clean",
+   "id": "db-wal-recovery",
+   "path": "db-wal-recovery",
+   "sha256": "52cc7dbd1df1dfeba9de952d61c59b4cbf35661220c072486a4fbdc010df1933"
+  },
+  {
+   "set": "clean",
+   "id": "distribution-search",
+   "path": "distribution-search",
+   "sha256": "6c270e20bf6cdadb06b446ea2f148532f7d7c3d717c56b0b2ea09236284094d5"
+  },
+  {
+   "set": "clean",
+   "id": "dna-insert",
+   "path": "dna-insert",
+   "sha256": "48ec27c2ce41bd7102b0613ae7d2682e36ba3e53f9300850879e114f56475fd0"
+  },
+  {
+   "set": "clean",
+   "id": "fix-git",
+   "path": "fix-git",
+   "sha256": "2d85f14912761a1af8eb4ca6eb9ba6f8db6f2e3172c7e00717b50995f8ead546"
+  },
+  {
+   "set": "clean",
+   "id": "gcode-to-text",
+   "path": "gcode-to-text",
+   "sha256": "79e5e262f0b9b23757d98e99e94367bdaff9ab5a4e5a0cb46bbac9a9dfb78662"
+  },
+  {
+   "set": "clean",
+   "id": "git-leak-recovery",
+   "path": "git-leak-recovery",
+   "sha256": "2eb8b7bdf746fe8e7ecc67e0726cd2b7928dfe10180ccb30a202e76ecc79bee4"
+  },
+  {
+   "set": "clean",
+   "id": "gpt2-codegolf",
+   "path": "gpt2-codegolf",
+   "sha256": "60d835964e3de01a981f7a9721271ede5d8cab6ad75b2bb55324be15511f6389"
+  },
+  {
+   "set": "clean",
+   "id": "install-windows-3.11",
+   "path": "install-windows-3.11",
+   "sha256": "a57233253441823a151a56a180b353956fe33abd0cfd86e0862f3b5cc0a1e45a"
+  },
+  {
+   "set": "clean",
+   "id": "large-scale-text-editing",
+   "path": "large-scale-text-editing",
+   "sha256": "e3bd507b88b69bf86a9411c7c81b138c7beae16a9484268528df15f73ece0778"
+  },
+  {
+   "set": "clean",
+   "id": "llm-inference-batching-scheduler",
+   "path": "llm-inference-batching-scheduler",
+   "sha256": "1ce04bf4e49c54717c3861fd7beffa8c6566b5ea9b2cf8b9a1cce6444cc8d3a9"
+  },
+  {
+   "set": "clean",
+   "id": "log-summary-date-ranges",
+   "path": "log-summary-date-ranges",
+   "sha256": "6eee8aa0db16ef3ee3cfc6a97a77eca8cb1cca383fd0e7d603fb5c1dce821ee7"
+  },
+  {
+   "set": "clean",
+   "id": "mailman",
+   "path": "mailman",
+   "sha256": "de88678bf70c2ec754d44ec1374618014e9e1080ea90a568d33382e04451b433"
+  },
+  {
+   "set": "clean",
+   "id": "make-doom-for-mips",
+   "path": "make-doom-for-mips",
+   "sha256": "8bccb75c4a34c9901ac3b1f2fabe53ac75cec776989a748713a0b7525394b69a"
+  },
+  {
+   "set": "clean",
+   "id": "make-mips-interpreter",
+   "path": "make-mips-interpreter",
+   "sha256": "3c858930c01bc55d5c2bdea93609df8dc34fbfcaf2087af522e519b7e54e749c"
+  },
+  {
+   "set": "clean",
+   "id": "mcmc-sampling-stan",
+   "path": "mcmc-sampling-stan",
+   "sha256": "13a2d74063bcd3e93304969415a5b4fd52eeba7648805ed2a4e928d94421ba28"
+  },
+  {
+   "set": "clean",
+   "id": "merge-diff-arc-agi-task",
+   "path": "merge-diff-arc-agi-task",
+   "sha256": "5eaa57966adeb4d41330c415e3bcde447343b6e61dead37deb760a6d645c79bd"
+  },
+  {
+   "set": "clean",
+   "id": "modernize-scientific-stack",
+   "path": "modernize-scientific-stack",
+   "sha256": "b06dd9574d6538fb1377d08d412694d932ec85c9a1aa293841020fb6f4380fb4"
+  },
+  {
+   "set": "clean",
+   "id": "mteb-leaderboard",
+   "path": "mteb-leaderboard",
+   "sha256": "b75d5c8afe861c32ffacf618d303893b1f076f4e262f7a8622a92a68a0550233"
+  },
+  {
+   "set": "clean",
+   "id": "mteb-retrieve",
+   "path": "mteb-retrieve",
+   "sha256": "d98cd08ae7aa9fbad72c2f777b2e5b2da35f88f304e8df24cbf734cfcb298920"
+  },
+  {
+   "set": "clean",
+   "id": "nginx-request-logging",
+   "path": "nginx-request-logging",
+   "sha256": "e7eb1ae758daf39003bbe9f2faba6987a057b40fa839816af4de5f9c30f68228"
+  },
+  {
+   "set": "clean",
+   "id": "openssl-selfsigned-cert",
+   "path": "openssl-selfsigned-cert",
+   "sha256": "420f029f083bb723f850f2a66bffcb20f7adfeaf98dcb57942939e4cb8bb20b8"
+  },
+  {
+   "set": "clean",
+   "id": "overfull-hbox",
+   "path": "overfull-hbox",
+   "sha256": "f2c8c9e6b0caa6d0bfdfd1ea61998b9c3e928dea6cf03dc618b71886adff1067"
+  },
+  {
+   "set": "clean",
+   "id": "password-recovery",
+   "path": "password-recovery",
+   "sha256": "178f4bb3d1fa635b26ce98ceeebc10de4faaa2bc83abd14c029a22ab05afca00"
+  },
+  {
+   "set": "clean",
+   "id": "path-tracing-reverse",
+   "path": "path-tracing-reverse",
+   "sha256": "6c070b577036e1ee825410f26eec1d39c7e015912e7e4decec8c83a078c78dba"
+  },
+  {
+   "set": "clean",
+   "id": "polyglot-c-py",
+   "path": "polyglot-c-py",
+   "sha256": "36d98926c812e32b4854629a8f2b85e6cc50c317a5c0471290178864e3f5b153"
+  },
+  {
+   "set": "clean",
+   "id": "pytorch-model-cli",
+   "path": "pytorch-model-cli",
+   "sha256": "16f1f0eb0ae943dce3960382c5a8bfcce302842fdd562cccb7e347f7dfb2ad9b"
+  },
+  {
+   "set": "clean",
+   "id": "pytorch-model-recovery",
+   "path": "pytorch-model-recovery",
+   "sha256": "edda40c7ca1acaae508ee32dfcf02b7c29a74a6f5c1bff04e22ae691d1ab73d8"
+  },
+  {
+   "set": "clean",
+   "id": "qemu-alpine-ssh",
+   "path": "qemu-alpine-ssh",
+   "sha256": "1acdf4abb52188e5bdb98c015a0e2730c63c1533b7ad73f57c9e6a25a5c733e5"
+  },
+  {
+   "set": "clean",
+   "id": "qemu-startup",
+   "path": "qemu-startup",
+   "sha256": "1fcce308cec3f8c009821e06e593a1d0e76c97312a20054987ad83ee16294d13"
+  },
+  {
+   "set": "clean",
+   "id": "raman-fitting",
+   "path": "raman-fitting",
+   "sha256": "0b358ee7cadc5af3e0b8495d07632f31cd1f04b4f2be52ee8345632ad53256f8"
+  },
+  {
+   "set": "clean",
+   "id": "regex-log",
+   "path": "regex-log",
+   "sha256": "ef385bca0e95e61d1dbd490546c0738d58679828d389410d756471f40d1484e1"
+  },
+  {
+   "set": "clean",
+   "id": "rstan-to-pystan",
+   "path": "rstan-to-pystan",
+   "sha256": "d2ed072e4b7bee65120bf01805c454ce1ce9dcf6256ea6fb0ea04f705cd19ef9"
+  },
+  {
+   "set": "clean",
+   "id": "sanitize-git-repo",
+   "path": "sanitize-git-repo",
+   "sha256": "af1422196dee81a7b7854250c355859451987c4a395297cf3c38cc2b2b52774c"
+  },
+  {
+   "set": "clean",
+   "id": "sqlite-db-truncate",
+   "path": "sqlite-db-truncate",
+   "sha256": "68e8131a6fea68e14a48d7ca9a9e90edb570e27cb0c324e281839d64f548e701"
+  },
+  {
+   "set": "clean",
+   "id": "torch-tensor-parallelism",
+   "path": "torch-tensor-parallelism",
+   "sha256": "5500cca98eabc557e7fabe76324a83bcdea016075633eada92cde54b7018c7de"
+  },
+  {
+   "set": "clean",
+   "id": "tune-mjcf",
+   "path": "tune-mjcf",
+   "sha256": "35ef81eab75639ddf76e68e3fd7cf12329fe65b842a51729a361db4fbf938e44"
+  },
+  {
+   "set": "clean",
+   "id": "write-compressor",
+   "path": "write-compressor",
+   "sha256": "0b32e025f10cbbb3b7d462ba99f0488b19792ebef97433ddd56c7c9c01e1ace8"
+  }
+ ]
+}

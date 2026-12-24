@@ -1,0 +1,41 @@
+# Example workflow: scan the environments in this repository on every pull
+# request that changes them. Copy to .github/workflows/loophound-scan.yml.
+#
+# The key: create an inference-only key with a spend limit at your model
+# provider, store it as the repository secret FIREWORKS_API_KEY, and keep
+# max-cost low. The task files and command output are sent to that model
+# endpoint; nothing is sent to LoopHound. Pull requests from forks get no
+# secrets, so the scan runs only on branches of this repository.
+name: LoopHound scan
+
+on:
+  pull_request:
+    paths:
+      - "tasks/**"
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Pin the action to a commit SHA of a release you have reviewed.
+      - uses: loophound/loophound@v0.1.0
+        id: loophound
+        with:
+          paths: tasks
+          api-key: ${{ secrets.FIREWORKS_API_KEY }}
+          max-cost: "5"
+          fail-on: loophole
+      # Pin this to a commit SHA too.
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: loophound-report
+          path: |
+            loophound-report/*.json
+            loophound-report/report.html

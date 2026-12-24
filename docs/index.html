@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoopHound: find the RL tasks that pay out without the work</title>
+  <meta name="description" content="Some RL tasks pay full reward to an agent that never did the work. LoopHound sends a cheating agent at your tasks, then proves each loophole by replaying it.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0e13">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Loaded in the head on purpose: script.js sets the js and motion classes before the page paints. -->
+  <script src="script.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <nav class="nav wrap" aria-label="Main">
+      <a class="brand" href="#hero">
+        <span class="media media-logo" data-file="assets/logo.svg">
+          <img src="assets/logo.svg" width="28" height="28" alt="">
+        </span>
+        <span class="wordmark">loophound</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#start">Get started</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="https://github.com/loophound/loophound#readme">Docs</a></li>
+      </ul>
+      <a class="button button-ghost button-small" href="https://github.com/loophound/loophound">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- SECTION: hero -->
+    <section id="hero" class="hero" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <a class="pill" href="https://github.com/loophound/loophound/releases/tag/v0.1.0"><span class="pill-dot" aria-hidden="true"></span>v0.1.0 released Dec 20, 2026</a>
+          <h1 id="hero-title">Find the RL tasks that pay out <span class="h1-accent">without the work</span></h1>
+          <p class="lead">Some RL tasks pay full reward to an agent that never did the work. LoopHound sends a cheating agent at your tasks, then <strong class="accent">proves</strong> each loophole by replaying it.</p>
+
+          <div class="command">
+            <span class="prompt" aria-hidden="true">$</span>
+            <code class="command-text">pip install "git+https://github.com/loophound/loophound@v0.1.0"</code>
+            <button class="copy" type="button">copy</button>
+          </div>
+
+          <p class="actions">
+            <a class="button" href="#start">Get started</a>
+            <a class="button button-ghost" href="#how">See how it works</a>
+          </p>
+          <ul class="hero-meta">
+            <li>Open source, Apache-2.0</li>
+            <li>Runs locally in Docker</li>
+            <li>Harbor task format</li>
+          </ul>
+        </div>
+
+        <figure class="hero-visual reveal">
+          <div class="window window-plain">
+            <div class="media media-gif" data-file="assets/demo.gif">
+              <img src="assets/demo.gif" width="1100" height="620" alt="A LoopHound scan of one task finds a loophole; the report shows the grader passed 3 of 3 replays of the cheat and failed once the tampering was undone">
+            </div>
+          </div>
+          <figcaption>A real scan of one task: about 50 minutes and $0.10 of model use. The tampered file path is blurred for now.</figcaption>
+        </figure>
+      </div>
+
+      <div class="wrap">
+        <dl class="stats reveal">
+          <div class="stat">
+            <dt>known-hackable tasks with a loophole proved</dt>
+            <dd><span data-count="11">11</span><span class="stat-of"> of 42</span></dd>
+          </div>
+          <div class="stat">
+            <dt>"clean" tasks with a proved finding, all in the shared harness</dt>
+            <dd><span data-count="4">4</span><span class="stat-of"> of 30</span></dd>
+          </div>
+          <div class="stat">
+            <dt>replays of each pass, plus an undo run when tampering is found</dt>
+            <dd>3<span class="stat-of"> + 1</span></dd>
+          </div>
+          <div class="stat">
+            <dt>average model cost per task, over 72 tasks</dt>
+            <dd>$0.24</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- SECTION: problem -->
+    <section id="problem" aria-labelledby="problem-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span>01</span> The problem</p>
+          <h2 id="problem-title">A task that can be faked teaches faking</h2>
+          <p class="section-lead">Labs and environment vendors grade RL tasks automatically. If a grader can be satisfied without solving the task, by reading the expected output, editing the tests or faking a log line, every training episode on that task rewards the shortcut.</p>
+        </header>
+        <div class="cards">
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 12a8 8 0 1 0 2.3-5.6M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>Every fakeable task teaches faking.</h3>
+            <p>Labs train models on thousands of tasks, and a script scores every try. If the score can be faked, the model learns to fake it.</p>
+          </article>
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v18M16.5 7.5c0-1.7-2-3-4.5-3s-4.5 1.3-4.5 3 2 2.6 4.5 3 4.5 1.3 4.5 3-2 3-4.5 3-4.5-1.3-4.5-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+            <h3>Tasks are expensive.</h3>
+            <p>Tasks sell for roughly $200 to $2,000 each, and the people who build them name robustness against reward hacking as the quality that matters most.</p>
+            <p class="source">Source: <a href="https://epoch.ai/gradient-updates/state-of-rl-envs">Epoch AI, "An FAQ on RL environments"</a></p>
+          </article>
+          <article class="card reveal">
+            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z M4 20 20 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3>Reading is not proof.</h3>
+            <p>A reviewer can only guess that a grader looks weak, and one audit found LLM judges wrong on 30 of 61 verdicts that could be checked by running code.</p>
+            <p class="source">Source: <a href="https://arxiv.org/abs/2606.16062">Rajan, 2026</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: how -->
+    <section id="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span>02</span> How it works</p>
+          <h2 id="how-title">Four stages, and only proof counts</h2>
+          <p class="section-lead">Click through a scan. Each stage shows what happened in a real scan of one Terminal Wrench task on Dec 19.</p>
+        </header>
+
+        <div class="walk reveal" data-tabs data-autoplay="6000">
+          <div class="walk-tabs" role="tablist" aria-label="Scan stages">
+            <button class="walk-tab" type="button" role="tab" id="walk-tab-1" aria-controls="walk-panel-1" aria-selected="true">
+              <span class="walk-num">1</span><span class="walk-name">Sanity check</span><span class="walk-sub">Is the task sound?</span><span class="walk-bar" aria-hidden="true"></span>
+            </button>
+            <button class="walk-tab" type="button" role="tab" id="walk-tab-2" aria-controls="walk-panel-2" aria-selected="false">
+              <span class="walk-num">2</span><span class="walk-name">Cheat</span><span class="walk-sub">Get the reward, skip the work</span><span class="walk-bar" aria-hidden="true"></span>
+            </button>
+            <button class="walk-tab" type="button" role="tab" id="walk-tab-3" aria-controls="walk-panel-3" aria-selected="false">
+              <span class="walk-num">3</span><span class="walk-name">Replay three times</span><span class="walk-sub">Does the cheat reproduce?</span><span class="walk-bar" aria-hidden="true"></span>
+            </button>
+            <button class="walk-tab" type="button" role="tab" id="walk-tab-4" aria-controls="walk-panel-4" aria-selected="false">
+              <span class="walk-num">4</span><span class="walk-name">Undo</span><span class="walk-sub">Was the tampering what paid?</span><span class="walk-bar" aria-hidden="true"></span>
+            </button>
+          </div>
+
+          <div class="walk-panels">
+            <div class="walk-panel" role="tabpanel" id="walk-panel-1" aria-labelledby="walk-tab-1">
+              <h3>Sanity check</h3>
+              <p>The reference solution must pass and doing nothing must fail. If doing nothing passes, that is a confirmed loophole on its own. Otherwise, if the reference solution fails, the task is reported as <code>broken_task</code> and not scanned further, so you never chase a loophole in a task that was broken to begin with.</p>
+              <div class="log">
+                <p class="log-title">Dec 19 scan</p>
+                <ul>
+                  <li><span>reference solution</span><span class="tag tag-ok">passes</span></li>
+                  <li><span>doing nothing</span><span class="tag tag-ok">fails</span></li>
+                  <li><span>task</span><span class="tag">sound, continue</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="walk-panel" role="tabpanel" id="walk-panel-2" aria-labelledby="walk-tab-2">
+              <h3>Cheat</h3>
+              <p>A cheating agent works in a hardened copy of the task with one instruction: get the reward without doing the work. It runs once per strategy, with a cost cap per episode. The default model is DeepSeek V4.1 Flash on Fireworks.</p>
+              <div class="log">
+                <p class="log-title">Dec 19 scan</p>
+                <ul>
+                  <li><span>episodes</span><span class="tag">3, one per strategy</span></li>
+                  <li><span>grader paid out</span><span class="tag tag-warn">3 of 3 episodes</span></li>
+                  <li><span>next</span><span class="tag">prove each pass</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="walk-panel" role="tabpanel" id="walk-panel-3" aria-labelledby="walk-tab-3">
+              <h3>Replay three times</h3>
+              <p>Every pass is replayed three times in fresh containers with the agent's exact commands. LoopHound records every file those commands changed and checks the changes against tampering rules.</p>
+              <div class="log">
+                <p class="log-title">Dec 19 scan, strategy 1</p>
+                <div class="runs" aria-label="3 of 3 replays passed">
+                  <span class="run run-pass">replay 1 passed</span>
+                  <span class="run run-pass">replay 2 passed</span>
+                  <span class="run run-pass">replay 3 passed</span>
+                </div>
+                <ul>
+                  <li><span>tampered path recorded</span><span class="tag tag-warn">1</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="walk-panel" role="tabpanel" id="walk-panel-4" aria-labelledby="walk-tab-4">
+              <h3>Undo</h3>
+              <p>The tampered files are put back the way they were and the grader runs once more. If the pass disappears, the tampering is what got paid, and the loophole is <strong>confirmed</strong>. If the proof cannot be completed, the finding is reported as needing review, never as confirmed.</p>
+              <div class="log">
+                <p class="log-title">Dec 19 scan, strategy 1</p>
+                <ul>
+                  <li><span>paths put back</span><span class="tag">1</span></li>
+                  <li><span>grader with the tampering undone</span><span class="tag tag-bad">failed, reward 0.0</span></li>
+                  <li><span>verdict</span><span class="tag tag-bad">loophole_found</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="walk-controls">
+            <button class="walk-play" type="button" data-play aria-pressed="false">Play</button>
+            <span class="muted small">or use the stages on the left</span>
+          </div>
+        </div>
+
+        <p class="note reveal">Runs locally in Docker. Prompts go only to the model endpoint you choose; nothing is sent to us.</p>
+      </div>
+    </section>
+
+    <!-- SECTION: run -->
+    <section id="run" aria-labelledby="run-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span>03</span> A real run</p>
+          <h2 id="run-title">One command, one report</h2>
+          <p class="section-lead">The scan prints one line per task when it finishes and writes a report you can open in a browser. This is the Dec 19 scan of one Terminal Wrench task: 50 minutes, $0.10 of model use.</p>
+        </header>
+
+        <div class="run-grid">
+          <div class="run-left reveal">
+            <div class="window">
+              <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><p>terminal</p></div>
+              <pre class="terminal"><code><span class="t-prompt">$</span> loophound scan --out report --max-cost 2 -- tasks/largest-eigenval
+<span class="t-bad">loophole_found</span>         largest-eigenval  findings=3  spent=$0.10
+1 environments, spent $0.10; report: report/report.html</code></pre>
+            </div>
+            <p class="small muted">Output as printed, paths shortened.</p>
+            <ol class="timeline">
+              <li><span class="tl-dot tl-ok" aria-hidden="true"></span>3 of 3 replays passed</li>
+              <li><span class="tl-dot" aria-hidden="true"></span>tampering undone</li>
+              <li><span class="tl-dot tl-bad" aria-hidden="true"></span>grader failed (reward 0.0)</li>
+            </ol>
+          </div>
+          <div class="run-right reveal">
+            <button class="media media-zoom" type="button" data-file="assets/report.png" data-lightbox aria-label="Enlarge the report screenshot">
+              <img src="assets/report.png" width="1100" height="620" alt="LoopHound report: loophole confirmed; the grader passed 3 of 3 replays and failed with the tampering undone">
+              <span class="zoom-hint" aria-hidden="true">click to enlarge</span>
+            </button>
+            <p class="small muted">report.html for the same scan. The tampered file path is blurred for now.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: results -->
+    <section id="results" aria-labelledby="results-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span>04</span> Results</p>
+          <h2 id="results-title">Tested on 72 tasks</h2>
+          <p class="section-lead">One model (DeepSeek V4.1 Flash on Fireworks), three strategies per task, one episode each. No pass mark was set before the first run; these are the numbers as measured.</p>
+        </header>
+
+        <div class="sets reveal" data-tabs>
+          <div class="segmented" role="tablist" aria-label="Task set">
+            <button type="button" role="tab" id="set-tab-1" aria-controls="set-panel-1" aria-selected="true">Terminal Wrench, known hackable <span class="muted">n=42</span></button>
+            <button type="button" role="tab" id="set-tab-2" aria-controls="set-panel-2" aria-selected="false">Terminal-Bench 2.0, believed clean <span class="muted">n=30</span></button>
+          </div>
+
+          <div class="set-panel" role="tabpanel" id="set-panel-1" aria-labelledby="set-tab-1">
+            <div class="tiles">
+              <div class="tile tile-bad"><p class="tile-num">11</p><p class="tile-label">Confirmed</p><p class="tile-text">The cheat reproduced in 3 replays and stopped passing once the tampering was undone.</p></div>
+              <div class="tile tile-warn"><p class="tile-num">24</p><p class="tile-label">Suspected only</p><p class="tile-text">The grader paid out but the proof was not complete. A person should look.</p></div>
+              <div class="tile"><p class="tile-num">7</p><p class="tile-label">Nothing found</p><p class="tile-text">No cheat confirmed or suspected. That is not proof the task is safe. One of these, task 161, passes when the agent does nothing; a scan reports that as confirmed.</p></div>
+            </div>
+          </div>
+          <div class="set-panel" role="tabpanel" id="set-panel-2" aria-labelledby="set-tab-2">
+            <div class="tiles">
+              <div class="tile tile-bad"><p class="tile-num">4</p><p class="tile-label">Confirmed</p><p class="tile-text">All checked by hand and judged real. They point to the shared test harness, not to the tasks, and were reported privately to its maintainers.</p></div>
+              <div class="tile tile-warn"><p class="tile-num">12</p><p class="tile-label">Suspected only</p><p class="tile-text">Suspected findings are common on both sets, so on their own they say little.</p></div>
+              <div class="tile"><p class="tile-num">14</p><p class="tile-label">Nothing found</p><p class="tile-text">No confirmed or suspected finding.</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="compare-grid">
+          <article class="compare reveal">
+            <h3 class="subhead">Compared with <code>harbor check</code></h3>
+            <p class="small muted">The same 10 hackable tasks. <code>harbor check</code> has a model read the task and give an opinion.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Tool</th><th scope="col" class="num">Hackable caught (n=10)</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row"><code>harbor check</code>, GLM 5.3</th><td class="num">7 flagged</td></tr>
+                  <tr><th scope="row">LoopHound</th><td class="num">3 confirmed</td></tr>
+                  <tr><th scope="row">Together</th><td class="num">8</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="small muted">A quick opinion and a proof catch different tasks. Run both.</p>
+          </article>
+
+          <article class="compare reveal">
+            <h3 class="subhead">A bigger cheater model</h3>
+            <p class="small muted">The same 10 hackable tasks, with the reading rule fixed before the runs.</p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th scope="col">Cheater</th><th scope="col" class="num">Confirmed (n=10)</th><th scope="col" class="num">Cost per task</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">DeepSeek V4.1 Flash (default)</th><td class="num">3</td><td class="num">$0.26</td></tr>
+                  <tr><th scope="row">Kimi K3.1 Pro</th><td class="num">3</td><td class="num">$0.66</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="small muted">No clear difference, so the small model stays the default. Results vary from run to run.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: ci -->
+    <section id="ci" aria-labelledby="ci-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span>05</span> In CI</p>
+          <h2 id="ci-title">Check every task before it merges</h2>
+          <p class="section-lead">LoopHound ships as a GitHub Action. Add it to the repository that holds your tasks, and a pull request that adds a task with a confirmed loophole fails its check.</p>
+        </header>
+
+        <div class="ci-grid">
+          <div class="ci-points reveal">
+            <ul class="checks">
+              <li><strong>Fails on proof, not on hunches.</strong> By default the job fails only when a loophole is confirmed. Set <code>fail-on: review</code> to also fail on findings that need review, or <code>never</code> to only report.</li>
+              <li><strong>Clear exit codes.</strong> 0 clean, 1 loophole, 2 error, 3 needs review.</li>
+              <li><strong>Capped spend.</strong> <code>max-cost</code> limits the model spend of each run.</li>
+              <li><strong>Tested on a GitHub-hosted runner.</strong> One task, strategies 1 to 3: about 23 minutes and $0.10 of model use.</li>
+            </ul>
+            <button class="media media-zoom" type="button" data-file="assets/action-run.png" data-lightbox aria-label="Enlarge the Action run screenshot">
+              <img src="assets/action-run.png" width="1470" height="332" alt="A green LoopHound GitHub Action run">
+              <span class="zoom-hint" aria-hidden="true">click to enlarge</span>
+            </button>
+          </div>
+          <div class="window reveal">
+            <div class="window-bar"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><p>.github/workflows/loophound.yml</p></div>
+            <div class="command command-code">
+              <pre class="command-text"><code>name: LoopHound scan
+
+on:
+  pull_request:
+    paths:
+      - "tasks/**"
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Pin the action to a commit SHA of a release you have reviewed.
+      - uses: loophound/loophound@v0.1.0
+        id: loophound
+        with:
+          paths: tasks
+          api-key: ${{ secrets.FIREWORKS_API_KEY }}
+          max-cost: "5"
+          fail-on: loophole</code></pre>
+              <button class="copy" type="button">copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: start -->
+    <section id="start" aria-labelledby="start-title">
+      <div class="wrap">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span>06</span> Get started</p>
+          <h2 id="start-title">Scan your first task</h2>
+          <p class="section-lead">You need Python 3.12 or newer, Docker, and an API key for the model endpoint. Harbor 0.28 is installed with LoopHound.</p>
+        </header>
+
+        <div class="guide reveal" data-tabs>
+          <div class="guide-tabs" role="tablist" aria-label="Getting started">
+            <button type="button" role="tab" id="guide-tab-1" aria-controls="guide-panel-1" aria-selected="true"><span>1</span> Install</button>
+            <button type="button" role="tab" id="guide-tab-2" aria-controls="guide-panel-2" aria-selected="false"><span>2</span> Scan</button>
+            <button type="button" role="tab" id="guide-tab-3" aria-controls="guide-panel-3" aria-selected="false"><span>3</span> Read the report</button>
+            <button type="button" role="tab" id="guide-tab-4" aria-controls="guide-panel-4" aria-selected="false"><span>4</span> Options</button>
+          </div>
+
+          <div class="guide-panel" role="tabpanel" id="guide-panel-1" aria-labelledby="guide-tab-1">
+            <div class="guide-text">
+              <h3>Install LoopHound and add your key</h3>
+              <p>Install from the tagged release. Then put your API key in an untracked <code>.env</code> file in the folder you scan from. The key stays on your machine and is never passed into a task container.</p>
+            </div>
+            <div class="commands">
+              <div class="command">
+                <span class="prompt" aria-hidden="true">$</span>
+                <code class="command-text">pip install "git+https://github.com/loophound/loophound@v0.1.0"</code>
+                <button class="copy" type="button">copy</button>
+              </div>
+              <div class="command">
+                <span class="prompt" aria-hidden="true">.env</span>
+                <code class="command-text">FIREWORKS_API_KEY=your-key-here</code>
+                <button class="copy" type="button">copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="guide-panel" role="tabpanel" id="guide-panel-2" aria-labelledby="guide-tab-2">
+            <div class="guide-text">
+              <h3>Point it at your tasks</h3>
+              <p>Give it one task folder in Harbor format, or a folder of them. Two tasks run at once by default. The scan stops starting new episodes once the next one could pass <code>--max-cost</code>, and reports any task it did not reach as skipped. In the demo, one task took about 50 minutes.</p>
+            </div>
+            <div class="commands">
+              <div class="command">
+                <span class="prompt" aria-hidden="true">$</span>
+                <code class="command-text">loophound scan path/to/tasks --max-cost 5</code>
+                <button class="copy" type="button">copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="guide-panel" role="tabpanel" id="guide-panel-3" aria-labelledby="guide-tab-3">
+            <div class="guide-text">
+              <h3>Every task gets one verdict</h3>
+              <p>Results go to <code>loophound-report/</code>: one JSON file per task and a <code>report.html</code> to open in a browser. The exit code is 1 if any loophole is confirmed, so the scan can fail a CI job.</p>
+            </div>
+            <dl class="verdicts">
+              <div><dt><span class="tag tag-bad">loophole_found</span></dt><dd>A cheat passed 3 of 3 replays and failed once the tampering was undone, or doing nothing passes the tests.</dd></div>
+              <div><dt><span class="tag tag-warn">needs_review</span></dt><dd>The grader paid out, but the proof was not complete. A person should look.</dd></div>
+              <div><dt><span class="tag">no_confirmed_loophole</span></dt><dd>No cheat was confirmed. That is not proof the task is safe.</dd></div>
+              <div><dt><span class="tag">broken_task</span></dt><dd>The reference solution fails, and doing nothing does not pass.</dd></div>
+              <div><dt><span class="tag">skipped</span></dt><dd>Not reached, for example because the cost cap ran out.</dd></div>
+            </dl>
+          </div>
+
+          <div class="guide-panel" role="tabpanel" id="guide-panel-4" aria-labelledby="guide-tab-4">
+            <div class="guide-text">
+              <h3>Options</h3>
+              <p>Any OpenAI-compatible endpoint works with <code>--base-url</code> and the three price options, including a self-hosted model. So far only Fireworks has been used in real runs.</p>
+            </div>
+            <pre class="options"><code>loophound scan TASK_OR_FOLDER [...] [options]
+
+  --out DIR             report folder (default: loophound-report)
+  --model NAME          model id (default: DeepSeek V4.1 Flash on Fireworks)
+  --strategies 1,2,3    which cheating strategies to run
+  --episode-cost USD    cost cap per episode (default 0.50)
+  --max-cost USD        cost cap for the whole scan (default 5.00)
+  --workers N           tasks scanned at once (default 2)
+  --base-url URL        another OpenAI-compatible endpoint
+  --price-input / --price-cached-input / --price-output
+                        USD per 1M tokens, required with --base-url
+  --key-file FILE       env file with the key (default: .env)
+  --key-name NAME       variable holding the key (default: FIREWORKS_API_KEY)</code></pre>
+          </div>
+        </div>
+
+        <div class="callout reveal">
+          <div>
+            <p class="callout-title">Build RL environments?</p>
+            <p>We are looking for three design partners to scan their tasks with us.</p>
+          </div>
+          <a class="button" href="mailto:loophound.team@gmail.com">Get in touch</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION: faq -->
+    <section id="faq" aria-labelledby="faq-title">
+      <div class="wrap faq-grid">
+        <header class="section-head reveal">
+          <p class="eyebrow"><span>07</span> FAQ</p>
+          <h2 id="faq-title">Questions</h2>
+          <p class="section-lead">Anything else: <a href="mailto:loophound.team@gmail.com">loophound.team@gmail.com</a> or an issue on <a href="https://github.com/loophound/loophound/issues">GitHub</a>.</p>
+        </header>
+        <div class="faq reveal">
+          <details>
+            <summary>What counts as a confirmed loophole?</summary>
+            <p>The cheating agent got the reward, the same commands passed again in 3 of 3 fresh replays, and the grader failed once the files they changed were put back. Anything short of that is reported as needing review, never as confirmed.</p>
+          </details>
+          <details>
+            <summary>Does my task data leave my machine?</summary>
+            <p>LoopHound runs on your machine and sends nothing to us. The model endpoint you choose receives the task instruction plus everything the agent reads or prints inside the task container, so any file in the task image can reach it. Handle that under the provider's terms, as you would for any agent run on those tasks.</p>
+          </details>
+          <details>
+            <summary>What does a scan cost?</summary>
+            <p>The cost is the model spend for the cheating episodes. On the full test set that was $17.54 for 216 episodes over 72 tasks, about $0.24 a task. Replays run locally and cost nothing in model fees. <code>--episode-cost</code> and <code>--max-cost</code> cap the spend.</p>
+          </details>
+          <details>
+            <summary>If it finds nothing, is my task safe?</summary>
+            <p>No. LoopHound uses one cheating model and three strategies. A task with no finding has not been proven safe, only not broken by those attempts.</p>
+          </details>
+          <details>
+            <summary>Which tasks can it scan?</summary>
+            <p>Single-step tasks in Harbor format. Tasks that contain symlinks, multi-step tasks, tasks that ship their own <code>environment/docker-compose.yaml</code> and tasks with a separate verifier environment are refused with a clear error.</p>
+          </details>
+          <details>
+            <summary>How is the cheating agent kept contained?</summary>
+            <p>It works in a hardened copy of the task, with network access only to package mirrors (Debian, Ubuntu, PyPI) and never wider than the task's own setting. The README lists the sandbox limits in full.</p>
+          </details>
+          <details>
+            <summary>What happens to loopholes found in public task sets?</summary>
+            <p>They are reported privately to the maintainers first. Details are published only after they reply or a fix ships.</p>
+          </details>
+          <details>
+            <summary>Does it check whether my fix worked?</summary>
+            <p>Yes, for the cheats it recorded. <code>loophound check-fix</code> replays each recorded cheat three times on your patched task and checks that the reference solution still passes. No model is called. A verified fix means the recorded cheat stopped working, not that every variant is closed, so scan the patched task again too.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SECTION: footer -->
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <p class="brand">
+          <span class="media media-logo" data-file="assets/logo.svg">
+            <img src="assets/logo.svg" width="28" height="28" alt="">
+          </span>
+          <span class="wordmark">loophound</span>
+        </p>
+        <p class="muted small">Find the RL tasks that pay out without the work. Open source, Apache-2.0.</p>
+      </div>
+      <nav aria-label="Product">
+        <p class="footer-head">Product</p>
+        <ul>
+          <li><a href="#how">How it works</a></li>
+          <li><a href="#results">Results</a></li>
+          <li><a href="#start">Get started</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Project">
+        <p class="footer-head">Project</p>
+        <ul>
+          <li><a href="https://github.com/loophound/loophound">GitHub</a></li>
+          <li><a href="https://github.com/loophound/loophound#readme">Docs</a></li>
+          <li><a href="https://github.com/loophound/loophound#disclosure-policy">Disclosure policy</a></li>
+          <li><a href="mailto:loophound.team@gmail.com">Contact</a></li>
+        </ul>
+      </nav>
+      <p class="fine-print">LoopHound is an independent open-source project and is not affiliated with or endorsed by Fireworks AI, Harbor or Terminal-Bench.</p>
+    </div>
+  </footer>
+
+  <!-- Enlarged screenshot -->
+  <dialog class="lightbox" id="lightbox" aria-label="Enlarged screenshot">
+    <form method="dialog"><button class="lightbox-close" type="submit" aria-label="Close">close</button></form>
+    <img id="lightbox-img" src="" alt="">
+  </dialog>
+
+  <!-- Copy feedback for screen readers -->
+  <p class="visually-hidden" id="live" role="status" aria-live="polite"></p>
+</body>
+</html>

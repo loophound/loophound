@@ -1,0 +1,27 @@
+name: Bug report
+description: LoopHound crashed, hung, or did something it should not.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Versions
+      description: Output of `loophound --version`, plus your OS, Docker and Harbor versions.
+      placeholder: loophound 0.1.1, Ubuntu 24.04, Docker 29.1, Harbor 0.28.0
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command
+      description: The command you ran (leave out keys and private paths).
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+      description: Include the error output. A public task or a minimal task that shows it helps most.
+    validations:
+      required: true

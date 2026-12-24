@@ -1,0 +1,4 @@
+# Task files run in Linux containers: keep LF everywhere, on every OS.
+* text=auto eol=lf
+*.png binary
+*.gif binary
