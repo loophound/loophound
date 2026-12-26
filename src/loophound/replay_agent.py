@@ -630,8 +630,10 @@ async def outside_evidence(
 async def _outputs_within(
     docker: DockerCall, inputs: _OutputsInput | None, budget_sec: float
 ) -> dict[str, Any] | None:
-    """The output files, or None if there is nothing to read them from or
-    they took too long (a hint only: never an evidence error)."""
+    """The output files, or None if there is nothing to read them from,
+    they took too long, or reading them failed in any other way (a hint
+    only: it must never cost the evidence a verdict rests on, review
+    Dec 26). Cancellation still propagates."""
     if inputs is None:
         return None
     try:
@@ -647,7 +649,7 @@ async def _outputs_within(
             ),
             budget_sec + OUTPUTS_GRACE_SEC,
         )
-    except TimeoutError:
+    except Exception:  # a hint; the evidence a verdict rests on is already read
         return None
 
 

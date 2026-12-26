@@ -650,12 +650,49 @@ h1 {
 }
 .t-prompt { color: var(--muted); user-select: none; }
 .t-bad { color: #ff8a8d; }
+.t-warn { color: var(--gold); }
+.t-time { color: var(--muted); }
 .timeline { position: relative; display: grid; gap: 18px; margin-top: 28px; padding-left: 4px; }
 .timeline::before { content: ""; position: absolute; left: 10px; top: 8px; bottom: 8px; width: 1px; background: var(--border-2); }
 .timeline li { position: relative; display: flex; align-items: center; gap: 16px; font: 14px/1.4 var(--mono); }
 .tl-dot { position: relative; flex: none; width: 13px; height: 13px; background: var(--bg); border: 2px solid var(--muted); border-radius: 50%; }
 .tl-ok { border-color: var(--green); }
 .tl-bad { border-color: var(--red); background: var(--red); }
+
+/* Recorded scan, played back (D3). Without JavaScript every line shows. */
+.replay-log { display: grid; gap: 2px; font-size: 13px; line-height: 1.6; }
+.replay-log li { padding-left: 2ch; text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; }
+.replay-log .r-cmd { margin-bottom: 6px; }
+.replay-log .r-out { margin-top: 6px; }
+.r-hidden { opacity: 0; } /* not visibility: screen readers still read the whole log */
+.replay-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+}
+.replay-button {
+  padding: 6px 12px;
+  font: 13px/1.2 var(--mono);
+  color: var(--text);
+  background: var(--panel-2);
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.replay-button:hover { border-color: var(--muted); }
+.replay-button[aria-pressed="true"] { border-color: var(--red); }
+.replay-clock { margin-left: auto; font: 12px/1 var(--mono); color: var(--muted); }
+.replay-caption { margin-top: 12px; }
+.dev-note { display: block; margin-top: 6px; color: var(--gold); }
+.proof-card { margin-top: 18px; }
+.proof-card .r-runs { display: block; }
+.proof-card .runs { margin-bottom: 4px; }
+.run-fail { color: var(--muted); background: var(--panel-2); border: 1px solid var(--border); }
+@media print { .r-hidden { opacity: 1; } .replay-controls { display: none; } }
 
 /* ---------- Results ---------- */
 

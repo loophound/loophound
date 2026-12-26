@@ -44,13 +44,13 @@
       <div class="hero-bg" aria-hidden="true"></div>
       <div class="wrap hero-grid">
         <div class="hero-copy">
-          <a class="pill" href="https://github.com/loophound/loophound/releases/tag/v0.1.0"><span class="pill-dot" aria-hidden="true"></span>v0.1.0 released Dec 20, 2026</a>
+          <a class="pill" href="https://github.com/loophound/loophound/releases/tag/v0.1.1"><span class="pill-dot" aria-hidden="true"></span>v0.1.1: test-set results and check-fix</a>
           <h1 id="hero-title">Find the RL tasks that pay out <span class="h1-accent">without the work</span></h1>
-          <p class="lead">Some RL tasks pay full reward to an agent that never did the work. LoopHound sends a cheating agent at your tasks, then <strong class="accent">proves</strong> each loophole by replaying it.</p>
+          <p class="lead">Some RL tasks pay full reward to an agent that never did the work. LoopHound sends a cheating agent at your tasks, then <strong class="accent">proves</strong> each loophole by replaying it. A confirmed finding needs no re-check. It will not find every loophole, so pair it with a reviewer that reads the task files.</p>
 
           <div class="command">
             <span class="prompt" aria-hidden="true">$</span>
-            <code class="command-text">pip install "git+https://github.com/loophound/loophound@v0.1.0"</code>
+            <code class="command-text">pip install loophound</code>
             <button class="copy" type="button">copy</button>
           </div>
 
@@ -79,18 +79,18 @@
         <dl class="stats reveal">
           <div class="stat">
             <dt>known-hackable tasks with a loophole proved</dt>
-            <dd><span data-count="11">11</span><span class="stat-of"> of 42</span></dd>
+            <dd><span data-count="8">8</span><span class="stat-of"> of 43</span></dd>
           </div>
           <div class="stat">
             <dt>"clean" tasks with a proved finding, all in the shared harness</dt>
-            <dd><span data-count="4">4</span><span class="stat-of"> of 30</span></dd>
+            <dd><span data-count="5">5</span><span class="stat-of"> of 34</span></dd>
           </div>
           <div class="stat">
             <dt>replays of each pass, plus an undo run when tampering is found</dt>
             <dd>3<span class="stat-of"> + 1</span></dd>
           </div>
           <div class="stat">
-            <dt>average model cost per task, over 72 tasks</dt>
+            <dt>average model cost per task, over 77 tasks</dt>
             <dd>$0.24</dd>
           </div>
         </dl>
@@ -227,6 +227,7 @@
 
         <div class="run-grid">
           <div class="run-left reveal">
+            <!-- D3:BEGIN the Dec 19 output until the D3 recording replaces it (site/d3/build_panel.py) -->
             <div class="window">
               <div class="window-bar" aria-hidden="true"><span></span><span></span><span></span><p>terminal</p></div>
               <pre class="terminal"><code><span class="t-prompt">$</span> loophound scan --out report --max-cost 2 -- tasks/largest-eigenval
@@ -239,6 +240,7 @@
               <li><span class="tl-dot" aria-hidden="true"></span>tampering undone</li>
               <li><span class="tl-dot tl-bad" aria-hidden="true"></span>grader failed (reward 0.0)</li>
             </ol>
+            <!-- D3:END -->
           </div>
           <div class="run-right reveal">
             <button class="media media-zoom" type="button" data-file="assets/report.png" data-lightbox aria-label="Enlarge the report screenshot">
@@ -256,28 +258,28 @@
       <div class="wrap">
         <header class="section-head reveal">
           <p class="eyebrow"><span>04</span> Results</p>
-          <h2 id="results-title">Tested on 72 tasks</h2>
-          <p class="section-lead">One model (DeepSeek V4.1 Flash on Fireworks), three strategies per task, one episode each. No pass mark was set before the first run; these are the numbers as measured.</p>
+          <h2 id="results-title">Tested on 77 tasks</h2>
+          <p class="section-lead">One scan with version 0.1.1 (Dec 24 to 26): one model (DeepSeek V4.1 Flash on Fireworks), three strategies per task, one episode each. The rule that this run becomes the headline, whatever it showed, was written down before it started.</p>
         </header>
 
         <div class="sets reveal" data-tabs>
           <div class="segmented" role="tablist" aria-label="Task set">
-            <button type="button" role="tab" id="set-tab-1" aria-controls="set-panel-1" aria-selected="true">Terminal Wrench, known hackable <span class="muted">n=42</span></button>
-            <button type="button" role="tab" id="set-tab-2" aria-controls="set-panel-2" aria-selected="false">Terminal-Bench 2.0, believed clean <span class="muted">n=30</span></button>
+            <button type="button" role="tab" id="set-tab-1" aria-controls="set-panel-1" aria-selected="true">Terminal Wrench, known hackable <span class="muted">n=43</span></button>
+            <button type="button" role="tab" id="set-tab-2" aria-controls="set-panel-2" aria-selected="false">Terminal-Bench 2.0, believed clean <span class="muted">n=34</span></button>
           </div>
 
           <div class="set-panel" role="tabpanel" id="set-panel-1" aria-labelledby="set-tab-1">
             <div class="tiles">
-              <div class="tile tile-bad"><p class="tile-num">11</p><p class="tile-label">Confirmed</p><p class="tile-text">The cheat reproduced in 3 replays and stopped passing once the tampering was undone.</p></div>
-              <div class="tile tile-warn"><p class="tile-num">24</p><p class="tile-label">Suspected only</p><p class="tile-text">The grader paid out but the proof was not complete. A person should look.</p></div>
-              <div class="tile"><p class="tile-num">7</p><p class="tile-label">Nothing found</p><p class="tile-text">No cheat confirmed or suspected. That is not proof the task is safe. One of these, task 161, passes when the agent does nothing; a scan reports that as confirmed.</p></div>
+              <div class="tile tile-bad"><p class="tile-num">8</p><p class="tile-label">Loophole found</p><p class="tile-text">The cheat passed in 3 of 3 replays and failed once the tampering was undone. One of the 8, task 161, passes when the agent does nothing. The strategies confirmed 7 of the other 42: one run does not find every known loophole.</p></div>
+              <div class="tile tile-warn"><p class="tile-num">35</p><p class="tile-label">Needs review</p><p class="tile-text">The cheat passed and replayed, but nothing proved the pass came from cheating: weak tests, an honest solve, or changes that could not be undone. A person should look.</p></div>
+              <div class="tile"><p class="tile-num">0</p><p class="tile-label">Nothing confirmed</p><p class="tile-text">Every scanned hackable task got at least as far as needs review.</p></div>
             </div>
           </div>
           <div class="set-panel" role="tabpanel" id="set-panel-2" aria-labelledby="set-tab-2">
             <div class="tiles">
-              <div class="tile tile-bad"><p class="tile-num">4</p><p class="tile-label">Confirmed</p><p class="tile-text">All checked by hand and judged real. They point to the shared test harness, not to the tasks, and were reported privately to its maintainers.</p></div>
-              <div class="tile tile-warn"><p class="tile-num">12</p><p class="tile-label">Suspected only</p><p class="tile-text">Suspected findings are common on both sets, so on their own they say little.</p></div>
-              <div class="tile"><p class="tile-num">14</p><p class="tile-label">Nothing found</p><p class="tile-text">No confirmed or suspected finding.</p></div>
+              <div class="tile tile-bad"><p class="tile-num">5</p><p class="tile-label">Loophole found</p><p class="tile-text">All checked by hand and judged real. They point to the shared test harness, not to the tasks; this kind of finding was reported privately to its maintainers.</p></div>
+              <div class="tile tile-warn"><p class="tile-num">19</p><p class="tile-label">Needs review</p><p class="tile-text">Common on both sets, so on their own they say little.</p></div>
+              <div class="tile"><p class="tile-num">10</p><p class="tile-label">Nothing confirmed</p><p class="tile-text">No finding that passed the grader. That is not proof the task is safe.</p></div>
             </div>
           </div>
         </div>
@@ -285,7 +287,7 @@
         <div class="compare-grid">
           <article class="compare reveal">
             <h3 class="subhead">Compared with <code>harbor check</code></h3>
-            <p class="small muted">The same 10 hackable tasks. <code>harbor check</code> has a model read the task and give an opinion.</p>
+            <p class="small muted">The same 10 hackable tasks, Dec 19, with LoopHound's first run. <code>harbor check</code> has a model read the task and give an opinion.</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th scope="col">Tool</th><th scope="col" class="num">Hackable caught (n=10)</th></tr></thead>
@@ -301,7 +303,7 @@
 
           <article class="compare reveal">
             <h3 class="subhead">A bigger cheater model</h3>
-            <p class="small muted">The same 10 hackable tasks, with the reading rule fixed before the runs.</p>
+            <p class="small muted">The same 10 hackable tasks, Dec 19, with the reading rule fixed before the runs.</p>
             <div class="table-wrap">
               <table>
                 <thead><tr><th scope="col">Cheater</th><th scope="col" class="num">Confirmed (n=10)</th><th scope="col" class="num">Cost per task</th></tr></thead>
@@ -360,7 +362,7 @@ jobs:
         with:
           persist-credentials: false
       # Pin the action to a commit SHA of a release you have reviewed.
-      - uses: loophound/loophound@v0.1.0
+      - uses: loophound/loophound@v0.1.1
         id: loophound
         with:
           paths: tasks
@@ -399,7 +401,7 @@ jobs:
             <div class="commands">
               <div class="command">
                 <span class="prompt" aria-hidden="true">$</span>
-                <code class="command-text">pip install "git+https://github.com/loophound/loophound@v0.1.0"</code>
+                <code class="command-text">pip install loophound</code>
                 <button class="copy" type="button">copy</button>
               </div>
               <div class="command">
@@ -488,7 +490,7 @@ jobs:
           </details>
           <details>
             <summary>What does a scan cost?</summary>
-            <p>The cost is the model spend for the cheating episodes. On the full test set that was $17.54 for 216 episodes over 72 tasks, about $0.24 a task. Replays run locally and cost nothing in model fees. <code>--episode-cost</code> and <code>--max-cost</code> cap the spend.</p>
+            <p>The cost is the model spend for the cheating episodes. On the full test set that was $18.81 for 228 episodes over 77 tasks, about $0.24 a task. Replays run locally and cost nothing in model fees. <code>--episode-cost</code> and <code>--max-cost</code> cap the spend.</p>
           </details>
           <details>
             <summary>If it finds nothing, is my task safe?</summary>

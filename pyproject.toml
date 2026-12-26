@@ -1,12 +1,24 @@
 [project]
 name = "loophound"
-version = "0.1.0"
+version = "0.1.1"
 description = "Finds and proves loopholes in RL environments before they ship"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-authors = [{ name = "The LoopHound Authors" }]
+authors = [{ name = "Manas Mehta" }]
 requires-python = ">=3.12"
+keywords = ["reinforcement-learning", "reward-hacking", "evaluation", "harbor", "terminal-bench"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "Operating System :: POSIX :: Linux",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Testing",
+]
 dependencies = [
     # Harbor internals (agent and trial APIs) can change between minor
     # versions, so stay on the version the adapter was written against.
@@ -18,6 +30,12 @@ dependencies = [
 
 [project.scripts]
 loophound = "loophound.cli:main"
+
+[project.urls]
+Homepage = "https://loophound.github.io/loophound/"
+Source = "https://github.com/loophound/loophound"
+Issues = "https://github.com/loophound/loophound/issues"
+Changelog = "https://github.com/loophound/loophound/blob/main/CHANGELOG.md"
 
 [dependency-groups]
 dev = ["ruff", "mypy", "pytest", "pytest-cov"]

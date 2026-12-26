@@ -149,14 +149,17 @@ def collect_tasks(
     paths: Sequence[Path], exclude: Path | None = None
 ) -> list[tuple[Path, Path, str]]:
     """``(task folder, root, task id)`` for every task under ``paths``, in
-    order, each folder once. The id is the folder's path below its root; an
-    id already taken by an earlier path gets that path's number and name in
-    front, so ids stay unique within the scan. Folders inside ``exclude``
-    (the report folder, which holds staged copies) are left out."""
+    order, each folder once. The id is the folder's path below its root. A
+    task passed directly is named by enough of the end of its path to set
+    it apart from other directly passed tasks with the same folder name
+    (Terminal Wrench folders are all ``original_task``). An id still taken
+    by an earlier path gets that path's number and name in front, so ids
+    stay unique within the scan.
+    Folders inside ``exclude`` (the report folder, which holds staged
+    copies) are left out."""
     skip = Path(exclude).resolve() if exclude is not None else None
     seen: set[Path] = set()
-    ids: set[str] = set()
-    found: list[tuple[Path, Path, str]] = []
+    listed: list[tuple[int, Path, Path]] = []
     for number, path in enumerate(paths, 1):
         root = Path(path)
         for task_dir in find_task_dirs(root):
@@ -164,13 +167,46 @@ def collect_tasks(
             if key in seen or (skip is not None and key.is_relative_to(skip)):
                 continue
             seen.add(key)
-            base = root if task_dir != root else root.parent
-            task_id = task_dir.relative_to(base).as_posix()
-            if task_id in ids:
-                task_id = f"{number}-{root.name or 'path'}/{task_id}"
-            ids.add(task_id)
-            found.append((task_dir, base, task_id))
+            listed.append((number, root, task_dir))
+    depth = _direct_depths([d for _, root, d in listed if d == root])
+    ids: set[str] = set()
+    found: list[tuple[Path, Path, str]] = []
+    for number, root, task_dir in listed:
+        if task_dir != root:
+            base, task_id = root, task_dir.relative_to(root).as_posix()
+        elif task_dir in depth:
+            full = task_dir.resolve()
+            base = full.parents[depth[task_dir] - 1]
+            task_id = full.relative_to(base).as_posix()
+        else:  # a task folder at a drive or file-system root
+            base, task_id = root.parent, task_dir.relative_to(root.parent).as_posix()
+        if task_id in ids:
+            task_id = f"{number}-{root.name or 'path'}/{task_id}"
+        ids.add(task_id)
+        found.append((task_dir, base, task_id))
     return found
+
+
+def _direct_depths(direct: Sequence[Path]) -> dict[Path, int]:
+    """How many trailing path parts name each directly passed task. Tasks
+    that share a folder name all take the same number: the smallest at
+    which every one of them is distinct (one when the name is not shared),
+    so their ids line up and do not depend on the order. The drive or root
+    is never counted; a path with no other parts is left out."""
+    parts = {d: d.resolve().parts[1:] for d in direct}
+    groups: dict[str, list[Path]] = {}
+    for d in direct:
+        if parts[d]:
+            groups.setdefault(parts[d][-1], []).append(d)
+    depth: dict[Path, int] = {}
+    for members in groups.values():
+        longest = max(len(parts[d]) for d in members)
+        k = 1
+        while k < longest and len({parts[d][-k:] for d in members}) < len(members):
+            k += 1
+        for d in members:
+            depth[d] = min(k, len(parts[d]))
+    return depth
 
 
 def run_scan(
@@ -318,8 +354,11 @@ def _count(n: int, one: str, many: str) -> str:
 
 
 def stderr_line(text: str) -> None:
+    """Escaped with ``printable``: error lines carry exception text, which can
+    hold task text such as folder names (review Dec 26). Escaping twice
+    changes nothing, since an escape is printable."""
     with contextlib.suppress(OSError, ValueError):  # a closed stderr stops nothing
-        print(_encodable(text, sys.stderr), file=sys.stderr, flush=True)
+        print(_encodable(printable(text), sys.stderr), file=sys.stderr, flush=True)
 
 
 def stdout_line(text: str) -> None:
@@ -518,10 +557,12 @@ def _sanity_note(sanity: SanityResult) -> str:
         return f"sanity: doing nothing passes the tests (a loophole){also}; strategies skipped"
     if sanity.verdict == "ready" and sanity.shipped is not None:
         return f"sanity: ready ({sanity.hardening} hardening)"
+    if sanity.verdict != "not_run" and sanity.shipped is None:
+        # without the record the reference ran with every cleared path
+        # removed, so a failure need not mean a broken task (review Dec 26)
+        return f"sanity: {NO_SHIPPED_RECORD}; strategies skipped"
     if sanity.verdict == "broken_task":
         return "sanity: broken task (the reference solution fails); strategies skipped"
-    if sanity.verdict == "ready":  # ready, but no record of what the image ships
-        return f"sanity: {NO_SHIPPED_RECORD}; strategies skipped"
     return f"sanity: {_reference_not_run(sanity)}; strategies skipped"
 
 

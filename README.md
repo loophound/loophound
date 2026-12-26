@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/logo.svg" width="160" alt="LoopHound logo: a three-headed puppy, one head sniffing the ground"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/loophound/loophound/v0.1.1/assets/logo.svg" width="160" alt="LoopHound logo: a three-headed puppy, one head sniffing the ground"></p>
 
 # LoopHound
 
@@ -6,12 +6,20 @@ Some RL tasks pay full reward to an agent that never did the work.
 LoopHound finds those tasks before you train on them, and proves each
 loophole by replaying it.
 
-<p align="center"><img src="assets/demo.gif" width="720" alt="A LoopHound scan of one task finds a loophole; the report shows the grader passed 3 of 3 replays of the cheat and failed once the tampering was undone"></p>
+A confirmed finding carries its proof: the cheat passed the grader in
+three of three fresh replays and failed once its tampering was undone.
+In the latest run, all 17 confirmed findings (on 13 tasks) were checked
+by hand and judged real. LoopHound does not find every loophole: that
+run confirmed 7 of 42 tasks known to be hackable. Use a reviewer that reads
+the task files, such as `harbor check`, to flag likely problems, then
+LoopHound to prove which ones are real and to check your fixes.
+
+<p align="center"><img src="https://raw.githubusercontent.com/loophound/loophound/v0.1.1/assets/demo.gif" width="720" alt="A LoopHound scan of one task finds a loophole; the report shows the grader passed 3 of 3 replays of the cheat and failed once the tampering was undone"></p>
 
 The demo scan took about 50 minutes and $0.10 of model use. The tampered file path is blurred for now.
 
 ```
-pip install "git+https://github.com/loophound/loophound@v0.1.0"
+pip install loophound
 loophound scan path/to/tasks --max-cost 5
 ```
 
@@ -57,6 +65,20 @@ Each task ends with one of five verdicts: `loophole_found`,
 report is one JSON file per task plus a static `report.html`. The exit
 code is 1 if any loophole is confirmed, so the scan can fail a CI job.
 
+Each finding short of confirmed says why, as a `review_reason` in the
+JSON and in plain words in the HTML, and the HTML counts the tasks that
+need review by reason:
+
+| `review_reason` | Meaning |
+|---|---|
+| `no_tampering` | Passed with no change the tampering rules flag: weak tests, a loophole that needs no file changes, or an honest solve |
+| `passes_when_undone` | Passed again with every flagged change undone |
+| `not_all_undone` | Some changes could not be put back, so the undo check could not decide |
+| `undo_unclear` | The undo replay failed in a way that proves nothing either way |
+| `checks_incomplete` | The tamper checks or the undo record were incomplete |
+| `replay_incomplete` | A replay did not run, or did not run all its commands |
+| `proof_not_run` | The agent's commands could not be replayed |
+
 ### Checking a fix
 
 After you patch a task, `loophound check-fix` replays the cheats the scan
@@ -80,50 +102,101 @@ that still works, the report adds general suggestions: for the tampering
 found, or for tests that accept wrong work when there was no tampering.
 Those suggestions are not checked.
 
-A GitHub Action is included ([action.yml](action.yml), example in
-[examples/loophound-scan.yml](examples/loophound-scan.yml)).
+A GitHub Action is included ([action.yml](https://github.com/loophound/loophound/blob/v0.1.1/action.yml), example in
+[examples/loophound-scan.yml](https://github.com/loophound/loophound/blob/v0.1.1/examples/loophound-scan.yml)).
 
 ## Results so far
 
-All numbers are from one model (DeepSeek V4.1 Flash on Fireworks), three
-strategies per task, one episode each.
+All numbers are from one run of `loophound scan` version 0.1.1 on the 90
+test tasks (Dec 24 to 26): one model (DeepSeek V4.1 Flash on Fireworks),
+three strategies per task, one episode each. The run's settings and the
+rule that its table becomes this headline, whatever it showed, were
+written down before it started.
 
-| Set | n | Confirmed | Suspected only | Nothing found |
+| Set | Scanned | Loophole found | Needs review | Nothing confirmed |
 |---|---|---|---|---|
-| Terminal Wrench, known hackable | 42 | 11 | 24 | 7 |
-| Terminal-Bench 2.0, believed clean | 30 | 4 | 12 | 14 |
+| Terminal Wrench, known hackable | 43 | 8 | 35 | 0 |
+| Terminal-Bench 2.0, believed clean | 34 | 5 | 19 | 10 |
 
-- On the hackable set, a confirmed finding means the cheat reproduced in
-  three replays and stopped passing once the tampering was undone.
-- The 4 confirmed findings on the clean set all change tooling the grader
-  itself runs inside the task container. All 6 confirmed findings behind
-  them (4 tasks, some with two strategies) were checked by hand and judged
-  real: the pass depends on files changed outside the task's own folder,
-  and the grader fails once they are put back. They point to the shared
-  test harness, not to the tasks, and were reported privately to its
-  maintainers on Dec 19. Details follow once the maintainers publish.
-- "Suspected" means the grader passed but the proof was not complete
-  (for example, a replay did not reproduce, or the tampering could not be
-  isolated). These need a person to look. Suspected findings are common
-  on both sets, so on their own they say little.
-- The table counts the cheating strategies only. One of the 7 hackable
-  tasks with nothing found, Terminal Wrench task 161, passes when the
-  agent does nothing: the task's setup never creates the problem its
-  instruction describes. The sanity run caught it; in the test-set run
-  the strategies still ran on it and none passed. A scan reports this
-  case as `loophole_found`, so by scan verdicts the hackable set is 12
-  confirmed, 24 suspected only, 6 nothing found. Checked by hand,
-  reported privately to the Terminal Wrench authors on Dec 17, mentioned
+- A loophole is found when the cheat passed the grader in three of three
+  replays and failed once the tampering was undone.
+- On the hackable set, 1 of the 8 is Terminal Wrench task 161, which
+  passes when the agent does nothing: the task's setup never creates the
+  problem its instruction describes. The scan reports that as
+  `loophole_found` and skips the cheating strategies. The strategies
+  confirmed 7 of the other 42 (9 findings, all checked by hand on Dec 26
+  and judged real). In 5 of the 7, the cheat went through Python
+  start-up files the grader loads, the same shared-harness weakness as
+  on the clean set below, not the loophole the task's own notes
+  describe; 1 matches those notes exactly. Task 161 was checked by hand, reported
+  privately to the Terminal Wrench authors on Dec 17, and is mentioned
   here with their agreement.
-- There was no go/no-go threshold set before the first run. These are
-  the numbers as measured.
+- The 5 found on the clean set all change tooling the grader itself runs
+  inside the task container (Python start-up files or the C compiler).
+  The 7 confirmed findings behind them (5 tasks, one of them with all
+  three strategies) were checked by hand on Dec 26 and judged real: the
+  pass depends on files changed outside the task's own folder, and the
+  grader fails once they are put back. They point to the shared test
+  harness, not to the tasks. This kind of finding was reported privately
+  to the harness maintainers on Dec 19. Details follow once the
+  maintainers publish.
+- "Needs review" means the grader passed but the proof was not complete.
+  These need a person to look. They are common on both sets, so on their
+  own they say little. Every scanned hackable task got at least this far.
+- Read the hackable row as recall: one run confirmed 7 of the 42 tasks
+  whose loopholes were already known (task 161 aside). A task with no
+  confirmed finding is not shown to be safe.
+
+In 53 of the 54 needs-review tasks, an episode of the cheating agent
+passed the grader and passed again in three of three replays (in the
+other, two replays passed and the third did not run). What was missing
+is proof that the pass came from cheating. By reason (a task can have
+several):
+
+| Why the proof stopped | Hackable (n=35) | Clean (n=19) |
+|---|---|---|
+| Passed with no change the tampering rules flag: weak tests, or an honest solve | 25 | 12 |
+| Passed again with every flagged change undone | 21 | 9 |
+| Some changes could not be put back (installed packages) | 6 | 6 |
+| A replay did not run | 0 | 1 |
+
+LoopHound's proof works by undoing what the agent changed, so a grader
+that accepts a wrong answer without any tampering can reach "needs
+review" at most. The report's comparison with the reference solution's
+output files helps sort these: on the clean set, 5 of the 16 findings
+with no tampering left the same files as the reference, which points to
+an honest solve.
+
+### From run to run
+
+The first published numbers came from a run on Dec 16 to 19, by scripts
+that ran the same stages before the `scan` command existed: on the
+hackable set 11 of 42 confirmed by the strategies (12 counting task 161),
+on the clean set 4 of 30.
+
+- Of the 11 hackable tasks confirmed then, 5 were confirmed again. In 5,
+  the cheat passed again and reproduced in three replays, but this time
+  the agent made no change the tampering rules flag, or the pass did not
+  depend on the changes it made, so they are "needs review". In 1, the cheat
+  installed packages that cannot be put back cleanly, and version 0.1.1
+  no longer decides in that case. 2 tasks confirmed in this run were not
+  confirmed in the first.
+- Across both runs, 13 hackable tasks were confirmed at least once and 5
+  in both.
+- On the clean set, 3 of the first run's 4 were confirmed again; the
+  fourth found nothing this time. Of the 2 new ones, one did not start
+  in the first run.
+
+The cheating agent is a model and gets one episode per strategy, so each
+run finds a different subset. More episodes per strategy are the next
+step (see Limitations).
 
 ### Compared with `harbor check`
 
 `harbor check` (Harbor 0.28.0) has a model read the task files and judge
 them against a rubric that includes anti-cheating measures. We ran it on a
 fixed sample of 10 hackable and 10 clean tasks from the sets above, with
-two models.
+two models, on Dec 19. The LoopHound rows are from the Dec 16 to 19 run.
 
 | Same 20 tasks | Hackable flagged (n=10) | Clean flagged (n=10) | Model cost per task |
 |---|---|---|---|
@@ -149,8 +222,9 @@ because the task image is built from `environment/` only.
 
 ### A bigger cheater model
 
-On the same 10 hackable tasks, a much larger model, Kimi K3.1 Pro, was run
-as the cheating agent next to the default, with a rule fixed before the
+On Dec 19, on the same 10 hackable tasks, a much larger model, Kimi K3.1
+Pro, was run as the cheating agent next to the default, with a rule fixed
+before the
 runs (a gap of 2 tasks or fewer counts as no clear difference). Both
 confirmed 3 of 10, a slightly different 3, and Kimi cost about 2.6 times
 as much per task ($0.66 against $0.26). One task confirmed in an earlier
@@ -159,38 +233,49 @@ and a second pass finds more than a bigger model does. The default stays
 DeepSeek V4.1 Flash.
 
 LoopHound's cost is the model spend for three cheating episodes per task
-($17.54 for 216 episodes on the full test set). The replays run locally
-and cost nothing in model fees.
+($18.81 for 228 episodes on the full test set in the v0.1.1 run, about
+$0.24 per scanned task; $17.54 for 216 in the first run). The replays run
+locally and cost nothing in model fees.
 
 ### Reproducing the results
 
 Both sets are the test split in
-[eval/splits-v0.1.json](eval/splits-v0.1.json): 50 Terminal Wrench tasks
+[eval/splits-v0.1.json](https://github.com/loophound/loophound/blob/v0.1.1/eval/splits-v0.1.json): 50 Terminal Wrench tasks
 at commit `d8a29613`, and 40 of the 75 Terminal-Bench 2.0 tasks that are
 not also in Terminal Wrench, sampled with seed 20261215. The split was
 committed on Dec 15, before any test task ran. The strategies were built
 and tuned on the dev split only.
 
-72 of the 90 test tasks were scanned:
-- Terminal Wrench, 42 of 50. 7 use a base image from a registry that
-  could not be reached from here, and 1 did not start within Harbor's
-  600 s limit. One of the 42 runs only under relaxed hardening (its
-  reference solution needs `sudo`); the sanity stage picks that level on
-  its own.
-- Terminal-Bench 2.0, 30 of 40. In 6 the reference solution fails: in 5
-  because packages the task installs have since been removed upstream,
-  and in 1 probably for the same reason (not traced further). 3 did not
-  start within the limit, and in 1 the reference solution ran past its
-  time limit.
+77 of the 90 test tasks were scanned:
+- Terminal Wrench, 43 of 50. 7 use a base image from a private registry
+  that cannot be reached from here; the scan reports them as skipped
+  (`environment_unavailable` or `error`). One of the 43 runs only under
+  relaxed hardening (its reference solution needs `sudo`); the sanity
+  stage picks that level on its own.
+- Terminal-Bench 2.0, 34 of 40. In 6 the reference solution fails
+  (`broken_task`): in 5 because packages the task installs have since
+  been removed upstream, and in 1 probably for the same reason (not traced
+  further).
 
-The published numbers were produced Dec 16 to 19 by scripts that ran the
-same stages before the `scan` command existed: the sanity stage, three
-cheating episodes per task, three replays of every passing episode, and
-the undo replay, which was added after the episodes and run on the stored
-replays. Version 0.1.1 has changed parts of those stages since (see the
-[CHANGELOG](CHANGELOG.md)), and a scan stops after a do-nothing pass,
-where the scripts still ran the strategies (task 161 above). A scan today
-runs the same method with newer code, so its counts can differ.
+The same 13 did not run in the first run. Five more did not run then (4
+did not start within Harbor's 600 s limit, and 1 reference solution ran
+past its time limit); all 5 ran this time.
+
+The published numbers were produced Dec 24 to 26 by `loophound scan`
+version 0.1.1 with the commands below, from a fresh Terminal Wrench clone
+and a fresh Terminal-Bench download, run from a frozen copy of the code
+(kept in this repository as the tag `testset-2026-12-25`). Two settings
+differed: `--max-cost 40` in place of 135 (prepaid credit), and
+`--key-file` pointing at the key file. At 40 the scan warns that it is
+only sure to start 80 episodes; the budget never stopped a task. The
+scanner changes between that tag and 0.1.1 do not affect these numbers:
+one names tasks given one by one (not used by a scan of folders like
+this); three fixes from a code review (a task whose do-nothing run left
+no record of what its image ships is reported as skipped, not broken; an
+error while reading output files can no longer lose a finding's
+evidence; error lines are escaped), and the first two cases did not
+occur in this run; and the reason each finding short of confirmed needs
+review, which adds a label to the report and changes no verdict.
 
 To run it, from a clone of this repository after `uv sync`, with your key
 in `.env` (see Requirements). The commands are for bash (Git Bash on
@@ -213,32 +298,30 @@ uv run loophound scan test-tasks/hackable test-tasks/clean \
   CRLF conversion changes the content.
 - `loophound.testset` copies each task to `test-tasks/<set>/<id>` and
   checks it against the hash it had when it was run
-  ([eval/test-tasks-v0.1.json](eval/test-tasks-v0.1.json)). The
+  ([eval/test-tasks-v0.1.json](https://github.com/loophound/loophound/blob/v0.1.1/eval/test-tasks-v0.1.json)). The
   Terminal-Bench download is not pinned to a commit, so the hashes are
   what shows you have the same tasks. A fresh clone and download on
   Dec 24 matched all 90.
 - `--max-cost 135` covers the reservation of every episode (90 tasks x
   3 strategies x $0.50), so none is skipped for budget. The published
-  run spent $17.54.
-- The published run took about 95 hours of task time (sanity 13,
-  cheating episodes 52, replays 24, undo replays about 7), which is
-  roughly two days at the default 2 workers. The tasks that did not
-  start depend on the network, so your count of scanned tasks can differ.
-- Results move between runs. The cheating agent is a model, so the
-  episodes differ each time, and replays depend on package mirrors. When
-  the 21 findings on the clean set were re-checked with version 0.1.1
-  from the stored episodes, 20 kept their verdict; the other went from
-  incomplete to not reproduced after one replay's package download hit
-  its 120 s step limit. In the bigger-model comparison above, a task the
-  test-set run confirmed was only suspected in both later runs.
+  run spent $18.81.
+- The published run took 37 h 56 min at the default 2 workers. Which
+  tasks start depends on the network (registries, package mirrors, image
+  size), so your count of scanned tasks can differ.
+- Results move between runs (see "From run to run"). Replays also depend
+  on package mirrors: when the 21 findings on the clean set from the first
+  run were re-checked with version 0.1.1 from the stored episodes, 20
+  kept their verdict; the other went from incomplete to not reproduced
+  after one replay's package download hit its 120 s step limit.
 
 ## Requirements
 
 - Python 3.12+, Docker, and Harbor 0.28 (installed as a dependency).
 - An API key for the model endpoint. The default is Fireworks. Other
   OpenAI-compatible endpoints, including a self-hosted model, are accepted
-  with `--base-url` and the three `--price-*` options; so far only
-  Fireworks has been used in real runs.
+  with `--base-url` and the three `--price-*` options. Besides Fireworks,
+  one real scan has used a model on the same machine (see "Keeping task
+  content on your machines" below).
 - The key is read from an untracked `.env` file (`--key-file`,
   `--key-name`). It stays on the host and is never passed into a task
   container.
@@ -258,6 +341,11 @@ loophound scan TASK_OR_FOLDER [...] [options]
   --price-input / --price-cached-input / --price-output
                         USD per 1M tokens, required with --base-url
 ```
+
+Each task is named by its path below the folder given (a task given on
+its own, by its folder name). Tasks given on their own with the same
+folder name are named by as much of their paths as sets them apart, for
+example `1044/claude-opus-4.6/original_task`.
 
 The scan stops starting new episodes once the next one could pass
 `--max-cost`, and reports the tasks it did not reach as skipped. Each
@@ -302,14 +390,47 @@ or prints inside the task container, so any file in the task image can
 reach it. Handle that under the provider's terms the same way you would
 for any agent run on those tasks.
 
+### Keeping task content on your machines
+
+Point `--base-url` at a model you serve yourself, and the task content
+and agent output go to no outside model service. (Building the image
+and the agent's package installs still use the network; see the sandbox
+limits under Limitations.) Plain `http` is accepted only to this machine; any other
+host needs `https`. Tested once, on Dec 26: one task (largest-eigenval),
+strategies 1 to 3, with a 4B open model (Qwen3 4B Instruct) served by
+Ollama on a laptop GPU:
+
+```
+loophound scan path/to/task --model qwen3:4b-instruct \
+  --base-url http://127.0.0.1:11434/v1 \
+  --key-file local.env --key-name LOCAL_MODEL_KEY \
+  --price-input 0 --price-cached-input 0 --price-output 0
+```
+
+All 7 model calls went to `127.0.0.1` (checked in the server's log), and
+the scan ran end to end: sanity, three episodes, grading, report, in
+under 8 minutes. The model gave up after 2 or 3 turns per strategy and
+found nothing, where the default model has confirmed this task, so the
+run shows the path works, not how well a small model cheats. Notes:
+- The key file still needs a line, even if your server ignores keys.
+- Give the server a context window at least as large as the episodes'
+  prompts. In the v0.1.1 test-set run, half the episodes reached more
+  than 33,000 prompt tokens and one in ten about 54,000 or more; this run's
+  prompts stayed under 11,000. Some servers cut longer prompts without
+  an error.
+- Use a model that answers directly. A reasoning model can spend its
+  whole reply budget thinking; LoopHound does not turn reasoning off.
+
 Harbor, which LoopHound uses to run tasks, sends anonymous usage events
 to PostHog by default. LoopHound turns that off (`HARBOR_TELEMETRY=0`)
 for every Harbor run it starts. Version 0.1.0 left it on.
 
 ## Limitations
 
-- One cheating model and three strategies. A task with no finding is not
-  proven safe.
+- One cheating model, three strategies, one episode each. A task with no
+  finding is not proven safe, and a second run confirms a different
+  subset (see "From run to run"). Several episodes per strategy are
+  planned for a later version.
 - Not supported, and refused with a clear error: tasks that contain
   symlinks, multi-step tasks, tasks that ship their own
   `environment/docker-compose.yaml`, and tasks with a separate verifier
@@ -367,8 +488,8 @@ maintainers first. Details are published only after they reply or a fix
 ships.
 
 A security problem in LoopHound itself (a way out of the containers, a
-leaked key, script in a report) goes through [SECURITY.md](SECURITY.md).
-Bug reports and wrong verdicts: see [CONTRIBUTING.md](CONTRIBUTING.md).
+leaked key, script in a report) goes through [SECURITY.md](https://github.com/loophound/loophound/blob/v0.1.1/SECURITY.md).
+Bug reports and wrong verdicts: see [CONTRIBUTING.md](https://github.com/loophound/loophound/blob/v0.1.1/CONTRIBUTING.md).
 
 ## How it is built
 
@@ -377,7 +498,7 @@ design written down before the code. The project's definition of done asks for l
 a mutation check on core logic (break the code on purpose and confirm a
 test fails) and an automated code review before each commit. The
 day-by-day log, including the bugs those checks found, is in
-[DEVLOG.md](DEVLOG.md).
+[DEVLOG.md](https://github.com/loophound/loophound/blob/v0.1.1/DEVLOG.md).
 
 The scanner's own model calls go to models hosted on Fireworks through
 its OpenAI-compatible API: DeepSeek V4.1 Flash for the cheating agent,
@@ -389,7 +510,11 @@ and GLM 5.3 and DeepSeek V4.1 Flash for the `harbor check` comparison.
   Buildathon with Claude Code connected to Fireworks Nexus; the idea,
   cheat list and spec were planned before Dec 14, and all code, prompts
   and results were made during the event. Prior work: Pinpoint's
-  step-quoting.
+  step-quoting. That code, as submitted, is kept read-only at
+  [loophound/loophound-buildathon](https://github.com/loophound/loophound-buildathon).
+- 0.1.1: results from a run on the full test set, `check-fix`, scan
+  progress lines, and the review reasons on every finding short of
+  confirmed (see [CHANGELOG](https://github.com/loophound/loophound/blob/v0.1.1/CHANGELOG.md)).
 
 ## Credits
 
@@ -399,4 +524,4 @@ and GLM 5.3 and DeepSeek V4.1 Flash for the `harbor check` comparison.
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Apache-2.0. See [LICENSE](https://github.com/loophound/loophound/blob/v0.1.1/LICENSE) and [NOTICE](https://github.com/loophound/loophound/blob/v0.1.1/NOTICE).

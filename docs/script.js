@@ -15,6 +15,7 @@
     initCopy();
     initTabs();
     initWalk();
+    initReplay();
     initLightbox();
     initReveal();
     initCounters();
@@ -248,6 +249,116 @@
         });
       }, { threshold: 0.5 });
       io.observe(walk);
+    });
+  }
+
+  /* ---------- Recorded scan, played back (D3) ---------- */
+
+  // Without JavaScript, or with reduced motion, the whole log shows at once.
+  // Each line waits its real gap / 60, kept between 0.4 and 2.5 seconds.
+  function initReplay() {
+    each("[data-replay]", function (box) {
+      var steps = Array.prototype.slice.call(box.querySelectorAll("[data-step]"));
+      var controls = box.querySelector(".replay-controls");
+      var playBtn = box.querySelector("[data-replay-play]");
+      var clock = box.querySelector(".replay-clock");
+      var restartBtn = box.querySelector("[data-replay-restart]");
+      var allBtn = box.querySelector("[data-replay-all]");
+      var win = box.querySelector(".window");
+      // Anything missing: leave the full log as it is, and the rest of the page working.
+      if (!steps.length || !controls || !playBtn || !clock || !restartBtn || !allBtn || !win) return;
+      var times = steps.map(function (el) { return parseInt(el.getAttribute("data-t"), 10) || 0; });
+      var next = steps.length; // index of the next step to show; all shown at first
+      var timer = 0;
+      var autoPaused = false;
+      var started = false; // set by the first play, by the observer or by a click
+      controls.hidden = false;
+
+      function hms(s) {
+        var m = Math.floor(s / 60) % 60;
+        var sec = s % 60;
+        return Math.floor(s / 3600) + ":" + (m < 10 ? "0" : "") + m + ":" + (sec < 10 ? "0" : "") + sec;
+      }
+      function setClock() {
+        var t = next > 0 ? times[next - 1] : 0;
+        clock.textContent = "real time " + hms(t) + (next >= steps.length ? ", done" : "");
+      }
+      function setButton(playing) {
+        playBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+        playBtn.textContent = playing ? "Pause" : (next >= steps.length ? "Replay" : "Play");
+      }
+      function show(i) {
+        steps[i].classList.remove("r-hidden");
+        steps[i].classList.add("r-shown");
+      }
+      function hideAll() {
+        steps.forEach(function (el) { el.classList.add("r-hidden"); el.classList.remove("r-shown"); });
+        next = 0;
+      }
+      function wait(i) {
+        if (i === 0) return 400;
+        var gap = (times[i] - times[i - 1]) / 60;
+        return Math.round(Math.min(2.5, Math.max(0.4, gap)) * 1000);
+      }
+      function tick() {
+        show(next);
+        next += 1;
+        setClock();
+        if (next >= steps.length) { stop(); return; }
+        timer = setTimeout(tick, wait(next));
+      }
+      function play() {
+        if (next >= steps.length) hideAll();
+        clearTimeout(timer);
+        autoPaused = false;
+        setButton(true);
+        setClock();
+        timer = setTimeout(tick, wait(next));
+      }
+      function stop() {
+        autoPaused = false;
+        clearTimeout(timer);
+        timer = 0;
+        setButton(false);
+      }
+      function showAll() {
+        stop();
+        while (next < steps.length) { show(next); next += 1; }
+        setClock();
+        setButton(false);
+      }
+
+      // A click means the visitor has taken over: the observer will not restart the run.
+      playBtn.addEventListener("click", function () { started = true; if (timer) stop(); else play(); });
+      restartBtn.addEventListener("click", function () { started = true; hideAll(); play(); });
+      allBtn.addEventListener("click", function () { started = true; autoPaused = false; showAll(); });
+      setClock();
+      setButton(false);
+
+      // With motion allowed: hide the run, then play it once a third of it is in view,
+      // or once it fills half the screen (a tall panel on a short screen).
+      // Off screen it pauses, and it picks up again when it comes back.
+      if (reduceMotion.matches || !("IntersectionObserver" in window)) return;
+      hideAll();
+      setClock();
+      setButton(false);
+      function seen(en) {
+        if (!en.isIntersecting) return false;
+        if (en.intersectionRatio >= 0.3) return true;
+        return !!en.rootBounds && en.intersectionRect.height >= en.rootBounds.height * 0.5;
+      }
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (seen(en)) {
+            if (!started) { started = true; play(); }
+            else if (autoPaused) play();
+          } else if (!en.isIntersecting && timer) {
+            stop();
+            autoPaused = true; // after stop(), which clears it
+          }
+        });
+      }, { threshold: [0, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3] });
+      io.observe(win);
     });
   }
 

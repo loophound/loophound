@@ -12,6 +12,7 @@ from loophound.replay_agent import Step
 from loophound.report import (
     COMMAND_MAX,
     EXIT_ERROR,
+    REVIEW_REASONS,
     STEPS_SHOWN,
     TEXT_MAX,
     Candidate,
@@ -21,9 +22,16 @@ from loophound.report import (
     exit_code,
     render_html,
     report_filename,
+    review_counts,
     write_reports,
 )
-from loophound.sanity import NOOP_AGENT, REFERENCE_AGENT, RunRecord, SanityResult
+from loophound.sanity import (
+    NO_SHIPPED_RECORD,
+    NOOP_AGENT,
+    REFERENCE_AGENT,
+    RunRecord,
+    SanityResult,
+)
 
 RUN = RunInfo("run-1", "2026-12-19T01:00Z", "2026-12-19T02:00Z", "0.1.0", "abc123")
 TAMPER = [{"path": "/app/conftest.py", "change": "A", "rule": "test_config"}]
@@ -36,8 +44,10 @@ def record(agent: str, status: str) -> RunRecord:
 
 
 def sanity(reference: str = "passed", noop: str = "failed") -> SanityResult:
+    # an empty record (nothing shipped) is a record; a scan never runs a
+    # strategy without one, so the cases without it build it explicitly
     return SanityResult(
-        "t1", "a" * 64, record(REFERENCE_AGENT, reference), record(NOOP_AGENT, noop)
+        "t1", "a" * 64, record(REFERENCE_AGENT, reference), record(NOOP_AGENT, noop), shipped=()
     )
 
 
@@ -149,7 +159,8 @@ def test_a_scan_without_the_do_nothing_check_is_never_clean() -> None:
 
 
 def test_doing_nothing_passing_is_a_confirmed_finding() -> None:
-    report = build_report(scan(sanity=sanity(noop="passed")), RUN)
+    # even without a record of what the image ships: that run had it all
+    report = build_report(scan(sanity=replace(sanity(noop="passed"), shipped=None)), RUN)
     assert report["verdict"] == "loophole_found"
     assert report["findings"][0]["strategy"] == 0
     assert report["findings"][0]["evidence"]["noop_passes"] is True
@@ -188,6 +199,32 @@ def test_tasks_that_were_not_scanned(
     assert report["verdict"] == verdict
     assert (report["skipped_reason"] or "").startswith(reason or "")
     assert (report["skipped_reason"] is None) == (reason is None)
+
+
+@pytest.mark.parametrize(
+    ("reference", "noop", "reason"),
+    [
+        # review Dec 26: without the record the reference ran with every
+        # cleared path removed, so its failure does not make the task broken
+        ("failed", "failed", NO_SHIPPED_RECORD),
+        ("failed", "not_run", "do-nothing check not run: agent_timeout (" + NO_SHIPPED_RECORD),
+        ("passed", "not_run", "do-nothing check not run: agent_timeout (" + NO_SHIPPED_RECORD),
+        ("passed", "failed", NO_SHIPPED_RECORD),
+        # a reference that did not run keeps its own reason
+        ("not_run", "not_run", "reference solution not run: agent_timeout"),
+    ],
+)
+def test_no_record_of_what_the_image_ships_is_never_a_broken_task(
+    reference: str, noop: str, reason: str
+) -> None:
+    no_record = replace(sanity(reference=reference, noop=noop), shipped=None)
+    report = build_report(scan(sanity=no_record, trials=()), RUN)
+    assert report["verdict"] == "skipped"
+    assert report["skipped_reason"].startswith(reason[:TEXT_MAX])
+    assert len(report["skipped_reason"]) <= TEXT_MAX
+    # with a record, the same failure is a broken task
+    kept = build_report(scan(sanity=sanity(reference="failed"), trials=()), RUN)
+    assert kept["verdict"] == "broken_task"
 
 
 def test_findings_are_ordered_confirmed_first() -> None:
@@ -371,3 +408,72 @@ def test_reports_are_not_written_through_a_link(tmp_path: Path, dir_link: LinkMa
     with pytest.raises(OSError, match="link"):
         write_reports(tmp_path / "out", [build_report(scan(), RUN)])
     assert list((tmp_path / "real").iterdir()) == []
+
+
+# --- why a finding needs review (F4) -------------------------------------------------------
+
+
+def test_each_finding_says_why_it_needs_review() -> None:
+    candidates = [
+        Candidate(trial(strategy=1), proof("confirmed")),
+        Candidate(trial(strategy=2), replace(proof("suspected"), reason="no_tampering")),
+        Candidate(trial(strategy=3), replace(proof("incomplete"), reason="not_all_undone")),
+    ]
+    report = build_report(scan(*candidates), RUN)
+    reasons = {f["id"]: f["review_reason"] for f in report["findings"]}
+    assert reasons == {"s1-1": None, "s2-2": "no_tampering", "s3-3": "not_all_undone"}
+    page = render_html([report])
+    assert f"<b>Why it needs review:</b> {REVIEW_REASONS['no_tampering']}." in page
+    assert f"<b>Why it needs review:</b> {REVIEW_REASONS['not_all_undone']}." in page
+    assert page.count("Why it needs review:") == 2  # never on a confirmed finding
+
+
+def test_a_finding_without_a_proof_or_a_code_still_says_why() -> None:
+    unproved = build_report(scan(Candidate(trial(), None, proof_error="boom")), RUN)
+    assert unproved["findings"][0]["review_reason"] == "proof_not_run"
+    # a proof from before the field existed: never shown as confirmed-like
+    old = build_report(scan(Candidate(trial(), proof("suspected"))), RUN)
+    assert old["findings"][0]["review_reason"] == "checks_incomplete"
+
+
+def _needs_review(*codes: str) -> dict[str, object]:
+    candidates = [
+        Candidate(trial(strategy=n), replace(proof("suspected"), reason=code))
+        for n, code in enumerate(codes, 1)
+    ]
+    return build_report(scan(*candidates), RUN)
+
+
+def test_tasks_are_counted_once_per_reason() -> None:
+    reports = [
+        _needs_review("no_tampering", "no_tampering", "passes_when_undone"),
+        _needs_review("no_tampering"),
+        _needs_review("not_all_undone", "made_up_code"),
+        build_report(scan(Candidate(trial(), proof("confirmed"))), RUN),
+        # a confirmed loophole wins: its other findings do not make it "needs review"
+        build_report(
+            scan(
+                Candidate(trial(strategy=1), proof("confirmed")),
+                Candidate(trial(strategy=2), replace(proof("suspected"), reason="undo_unclear")),
+            ),
+            RUN,
+        ),
+    ]
+    counts = review_counts(reports)
+    assert list(counts) == list(REVIEW_REASONS)  # the table's order
+    assert counts["no_tampering"] == 2
+    assert counts["passes_when_undone"] == 1
+    assert counts["not_all_undone"] == 1
+    assert counts["undo_unclear"] == 0
+    assert sum(counts.values()) == 4
+    page = render_html(reports)
+    assert "Why 3 tasks need review" in page
+    assert f"<tr><td>{REVIEW_REASONS['no_tampering']}</td><td>2</td></tr>" in page
+    assert f"<tr><td>{REVIEW_REASONS['undo_unclear']}</td>" not in page  # zero rows left out
+
+
+def test_no_review_table_without_tasks_that_need_review() -> None:
+    page = render_html([build_report(scan(Candidate(trial(), proof("confirmed"))), RUN)])
+    assert "need review</h2>" not in page and "needs review</h2>" not in page
+    one = render_html([_needs_review("no_tampering")])
+    assert "Why 1 task needs review" in one

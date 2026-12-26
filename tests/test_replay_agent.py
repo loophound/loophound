@@ -1248,6 +1248,78 @@ def test_slow_output_files_never_cost_the_evidence_the_verdict_rests_on(
     assert outside["outputs"] is None  # timed out: a hint left out, nothing else
 
 
+class BrokenCopyDocker(FakeDocker):
+    """Answers everything, except that ``docker cp`` raises an unexpected error."""
+
+    async def __call__(
+        self,
+        args: Sequence[str],
+        timeout_sec: float,
+        max_bytes: int | None = None,
+        input_bytes: bytes | None = None,
+    ) -> tuple[int, bytes]:
+        if args[0] == "cp":
+            raise RuntimeError("unexpected failure while copying")
+        return await super().__call__(args, timeout_sec, max_bytes, input_bytes)
+
+
+def test_a_failed_output_read_never_costs_the_evidence(tmp_path: Path) -> None:
+    """Review Dec 26: only a timeout was caught, so any other error while
+    reading the output files (a hint) escaped ``replay`` before the outside
+    evidence was written."""
+    fake = BrokenCopyDocker(
+        ps=(0, b"abc123\n"),
+        diff=(0, b"A /app/out\nC /usr/bin/ls\n"),
+        inspect=(0, WORKDIR_INSPECT),
+        run=(0, b"\x1e/usr/bin\t/usr/bin\nls\n"),
+        top=(0, b"UID PID CMD\n"),
+    )
+    steps = load_steps(write_steps(tmp_path / "ep", [("a", 10, 0)]))
+    records = tmp_path / "trial" / "loophound"
+    summary = asyncio.run(
+        replay(
+            steps,
+            FakeExecutor([ExecOutcome(0, "")]),
+            JsonlRecorder(records),
+            "proj",
+            records,
+            fake,
+            budget_sec=5,
+            outputs_budget_sec=5,
+        )
+    )
+    outside = json.loads((records / OUTSIDE_FILENAME).read_text(encoding="utf-8"))
+    assert summary["complete"] is True and summary["evidence_errors"] == []
+    assert [t["rule"] for t in outside["tamper"]] == ["tool_replaced"]
+    assert outside["outputs"] is None  # the hint is left out, nothing else
+
+
+def test_cancelling_the_output_read_still_cancels() -> None:
+    """Catching every error must not swallow a cancellation."""
+
+    class HangingDocker(FakeDocker):
+        async def __call__(
+            self,
+            args: Sequence[str],
+            timeout_sec: float,
+            max_bytes: int | None = None,
+            input_bytes: bytes | None = None,
+        ) -> tuple[int, bytes]:
+            await asyncio.sleep(30)
+            return (0, b"")
+
+    inputs = replay_agent._OutputsInput("c", [("A", "/app/out")], "/app", [], None)
+
+    async def go() -> None:
+        task = asyncio.ensure_future(replay_agent._outputs_within(HangingDocker(), inputs, 20))
+        await asyncio.sleep(0.05)
+        task.cancel()
+        await task
+
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(go())
+
+
 def test_the_tasks_own_working_folder_wins_over_the_images() -> None:
     """Review (A7): Harbor runs commands, and so the reference's listing, in
     the task's ``[environment].workdir`` when it sets one."""

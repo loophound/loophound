@@ -24,7 +24,7 @@ jobs:
         with:
           persist-credentials: false
       # Pin the action to a commit SHA of a release you have reviewed.
-      - uses: loophound/loophound@v0.1.0
+      - uses: loophound/loophound@v0.1.1
         id: loophound
         with:
           paths: tasks

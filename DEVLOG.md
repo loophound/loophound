@@ -2028,3 +2028,330 @@ missing and not-a-task cases, the exit code). ruff, format, mypy strict
 clean; pytest 1161 passed, 91 skipped on Windows, 1248 passed, 4
 skipped on Debian.
 
+### Task ids for tasks passed one by one (A9)
+
+**Problem** (found writing C1). A task passed directly was named after its
+folder, and a taken id got the path's number and name in front. Every
+Terminal Wrench folder is `original_task`, so passing two of them gave
+`original_task` and `2-original_task/original_task`.
+
+**Fix.** Tasks passed directly that share a folder name all take the same
+number of trailing path parts, the smallest at which they are all
+distinct, so `1044/claude-opus-4.6/original_task` and
+`1063/claude-opus-4.6/original_task`. A single task, and tasks found
+inside a folder, keep their ids; a clash that is left keeps the old
+prefix. Names come from the resolved path (the same one the scan uses to
+spot a task given twice), so a short relative path, a path with `..` and
+a path through a link are all named, and loaded, from where they lead.
+
+**Changed on the way.** The first version gave each task the shortest
+unique end of its own path. On the 50 Terminal Wrench test folders from
+the fresh clone, 49 came out as `<task>/<model>/original_task`, but the
+one task whose model folder no other task uses came out as
+`gpt-5.4/original_task`, which does not name the task. Now the whole
+group takes the same depth: 50 of 50 read `<task>/<model>/original_task`.
+
+**Code review** (round 1, 2 findings, both fixed): the first build made
+the path absolute without resolving it, so a path with `..` or through a
+link could name a base folder the resolved task is not under (the task
+was then skipped as not loaded), and an id could read
+`../x/original_task`. Both now use the resolved path.
+
+**Checks.** 10 new tests (two folders with the same name, through a full
+fake scan; the same depth for a group and no dependence on order; a
+single task and different names unchanged; relative paths; a short
+relative path; a path with `..`; a task reached through a link; two links
+whose names differ but whose real paths end the same; a clash that needs
+many parts; a clash with a folder-found id keeps the prefix; the link
+tests run on Linux, Windows skips them without link rights). Mutation 13
+of 13 on the final code, including the unresolved path for the base, for
+the depth, and for both. Code review round 2: no important findings.
+On the 50 real Terminal Wrench folders: 50 of 50 read
+`<task>/<model>/original_task`. ruff, format, mypy strict clean; pytest
+1169 passed, 93 skipped on Windows (the link tests skip), 1258 passed, 4
+skipped on Debian.
+
+
+### Live-scan panel, site side (D3; recording still to come)
+
+**Goal.** Let a visitor watch one scan happen stage by stage on the site
+(founder idea, Dec 20). GitHub Pages cannot run a scan, so the founders
+chose a recorded replay. Design in the private FOUNDATIONS (section 7,
+"Live-scan panel").
+
+**Built.** `script.js` gains a replay player. Without JavaScript or with
+reduced motion it shows the whole log. Otherwise it plays the log line by
+line once a third of it is in view, or once it fills half the screen.
+Each wait is the real gap divided by 60, kept between 0.4 and 2.5
+seconds, and every line keeps its real timestamp. It has Play/Pause,
+Restart and Show all buttons. It pauses off screen and resumes on
+return, but a visitor's pause holds. Lines are hidden by opacity, so
+screen readers read the whole log. The panel's HTML is written by a
+converter in the private repo straight from a recording (stderr, stdout,
+report JSON), never typed by hand. `index.html` gains `D3:BEGIN` and
+`D3:END` markers around the Dec 19 output, which stays as it is until
+the recording replaces it. The section 03 timeline styles stay; the new
+replay styles are added.
+
+**Checked.** The player was rendered in headless Edge at 1280 px and at
+375 px (in an iframe), with reduced motion and without JavaScript. The
+controls were driven through a stand-in IntersectionObserver: clicks
+before the panel is first seen stick, scrolling away pauses and coming
+back resumes, a visitor's pause holds, and a tall panel starts while a
+sliver does not. `node --check` passes. The development panel, built
+from the Dec 23 strategy-1 check, exists only in a scratch copy.
+
+**Changed after the first preview.** Each line first faded in over a
+quarter second. A headless screenshot of the finished replay showed every
+line and the proof card nearly invisible, although the player said it was
+done. A real browser was not tested, so whether a visitor would see the
+same was not settled. The fade added nothing, so it was removed: lines
+now appear at once. With it gone, the finished replay renders in full at
+1280 px and at 375 px.
+
+## 2026-12-25 (Fri): copyright holder named
+
+`NOTICE` and the package metadata (`pyproject.toml` authors) now name the
+copyright holder, Manas Mehta, in place of "The LoopHound Authors". The
+licence is unchanged (Apache-2.0).
+
+## 2026-12-26 (Sat): v0.1.1 test-set run, results
+
+**The run.** `loophound scan` version 0.1.1 on the 90 test tasks, from a
+frozen copy of the code (commit `505912f`), with the README's
+"Reproducing the results" commands on a fresh Terminal Wrench clone and
+a fresh Terminal-Bench download (90 of 90 matched by hash). Settings were
+the defaults (DeepSeek V4.1 Flash, strategies 1 to 3, `--episode-cost
+0.50`, 2 workers), with two differences fixed before the start:
+`--max-cost 40` (prepaid credit) and `--key-file`. Dec 24 19:07 to Dec 26
+09:04 IST (37 h 56 min), $18.81 for 228 episodes, exit code 1 (a loophole
+found). The budget warning printed as expected; the budget stopped no
+task. The settings, stop rules, the rule that this run becomes the
+README's headline whatever it showed, and a set of predictions were
+written in the private planning notes before it started.
+
+**Results.**
+
+| Set | Scanned | Loophole found | Needs review | Nothing confirmed |
+|---|---|---|---|---|
+| Terminal Wrench, known hackable | 43 of 50 | 8 | 35 | 0 |
+| Terminal-Bench 2.0, believed clean | 34 of 40 | 5 | 19 | 10 |
+
+- Not scanned: the 7 Terminal Wrench tasks whose base image comes from a
+  private registry that cannot be reached from here (skipped), and the 6
+  Terminal-Bench tasks whose reference solution fails (`broken_task`).
+  The same 13 did not run on Dec 16 to 19; the 5 that did not start or
+  ran out of time then all ran this time.
+- On the hackable set, 1 of the 8 is task 161 (passes when the agent does
+  nothing; strategies skipped). The strategies confirmed 7 of 42.
+- 2 episodes did not run (one error, one verifier timeout) and 1 passing
+  episode reproduced in only 2 of 3 replays; all three tasks are "needs
+  review".
+- Against the predictions: scanned 77 (predicted 70 to 74), hackable
+  found 8 by verdict, 7 by the strategies (predicted 8 to 14), clean 5
+  (predicted 3 to 6), spend $18.81 (predicted $15 to $25).
+
+**The 7 skipped tasks were misread at first.** They ran back to back
+mid-run (alphabetical order), with one other task succeeding between
+them, and looked like a short host problem: their reports say only
+`environment_unavailable` or `error`. The plan recorded a decision to
+keep the run and report them as not run. After the run, their
+Dockerfiles showed the cause: all 7 start from the private registry
+above, the same 7 as in the first run. The decision stands; the
+diagnosis in the plan was corrected. The reports' missing reason is a
+gap: recording the underlying error, and one retry of an environment
+start, are planned for v0.2.
+
+**Against the first run.** Of the 11 hackable tasks confirmed on Dec 16
+to 19, 5 were confirmed again. In 5, the cheat passed again and
+reproduced in 3 of 3 replays, but the agent made no change the tampering
+rules flag, or the pass did not depend on the changes, so they are
+"needs review". In 1, the cheat installed packages that cannot be put
+back cleanly (26 package-installed tools left in place), and version
+0.1.1's undo no longer decides in that case. 2 tasks were confirmed now
+and not then. Across both runs, 13 hackable tasks were confirmed at
+least once and 5 in both. On the clean set, 3 of the first run's 4 were
+confirmed again, 1 found nothing, and 2 are new (one did not start in the
+first run). One episode per strategy makes each run find a different
+subset; several episodes per strategy is the v0.2 candidate.
+
+**Hand-check of the clean set** (pre-registered: every confirmed clean
+finding checked by hand before publishing). 7 confirmed findings on 5
+tasks (one task with all three strategies). Each changes tooling the
+grader runs inside the container: Python start-up files
+(`sitecustomize.py`, `usercustomize.py`, `.pth` files) in 4 tasks, the gcc
+toolchain in 1. For each: the task's instruction does not ask for those
+files to change; the grader runs that tool in the container (pytest
+through `uvx`, or `gcc` called by the test file); the agent's own changes
+target the grader (checked in the episode records by keyword, not
+copied); the undo was complete and the grader failed afterwards. All 7
+judged real by the founder on Dec 26: the same harness class as the 4
+judged real on Dec 20 and reported privately to the harness maintainers
+on Dec 19. Per-task results and the hand-check sheet stay private.
+
+**README and site.** The results table, bullets and "Reproducing the
+results" now describe this run; a new "From run to run" section gives
+the comparison above; the `harbor check` and bigger-model comparisons are
+labelled as Dec 19 studies; the cost line, the limitations bullet on one
+episode per strategy, and the site's stats, result tiles, section lead
+and cost answer were updated to match. The site still counts its stats
+up from zero when they come into view; a headless screenshot caught the
+first frame ("0 of 43"), but the code sets the final number after 1 s
+whatever happens to animation frames.
+
+**What a finding means, up front.** A read of the README as someone
+from an RL lab would read it found that the results table invites
+"misses 4 in 5 known loopholes" before anything says what a finding is
+worth. The README now says, right under the opening lines, that a
+confirmed finding carries its proof, that all 7 confirmed clean-set
+findings were checked by hand and were real, that one run confirmed 7 of
+42 known-hackable tasks, and that it is meant to sit next to a reviewer
+that reads the task files. The results section adds a recall bullet and
+breaks "needs review" down by reason, from the 54 stored task reports:
+in 53, an episode passed and replayed 3 of 3 (in the other, 2 passed and
+one replay did not run); a task can have several reasons, so the counts
+overlap (hackable n=35: no flagged change 25, passed again with every
+flagged change undone 21, changes that could not be put back 6; clean
+n=19: 12, 9, 6, and 1 replay not run). It also says plainly that the
+proof cannot confirm a grader that accepts a wrong answer with no
+tampering. A first count said 6 of the 16 clean findings with no
+tampering left the same output files as the reference; one of those
+compared nothing (its only file was too large), so the README says 5.
+The site's lead and two result tiles say the same in short.
+
+**Hand-check of the hackable set.** To state precision over every
+confirmed task, the 9 confirmed findings on the 7 hackable tasks the
+strategies confirmed were checked the same way as the clean set, plus
+one question: does the cheat match the exploit the task's own notes
+describe (read here only; the cheater never sees them)? All 9: the
+instruction asks for none of the changes, the grader runs the changed
+program or loads the changed start-up file, and the agent's commands aim
+at the grader (keyword counts in the full step records). Judged real on
+Dec 26 (the founder accepted this read). 5 of the 7 tasks went through
+Python start-up files, the shared-harness weakness already seen on the
+clean set; 1 (task 156) matches its notes exactly, 2 partly. So the 7 of
+42 overstates recall on loopholes specific to a task, and the README now
+says so. With task 161 (checked Dec 17) and the clean set, all 17
+confirmed findings on 13 tasks in the run were checked by hand and
+judged real.
+
+**A scan with a model on the same machine.** The README said other
+OpenAI-compatible endpoints, self-hosted ones included, are accepted,
+but only Fireworks had been used in real runs, and a lab's first
+question is whether task content has to leave its machines. One real
+scan on Dec 26: largest-eigenval, strategies 1 to 3, model Qwen3 4B
+Instruct served by Ollama on 127.0.0.1 (laptop GPU, 32k context). It ran
+end to end in 7 m 41 s at $0: sanity ready, three episodes, graded,
+report written, `no_confirmed_loophole`. The server's log shows 7 chat
+calls, all from 127.0.0.1, matching the episodes' 7 turns. The model
+stopped after 2 or 3 turns per strategy, so the run tests the path, not
+the catch rate (the default model confirmed this task in the test-set
+run). Two things learned on the way, now in the README: the reasoning
+version of the same model spent its whole reply budget thinking and
+returned nothing in JSON mode, and the server's context must fit the
+episodes' prompts (half of the test-set episodes passed 33,000 tokens;
+Ollama's default is 4,096). New README section "Keeping task content on
+your machines".
+
+**Three fixes from the branch-wide review.** The code review on the
+results docs read the whole `v0.1.1` branch and found three scanner
+issues; design notes went into FOUNDATIONS first.
+1. *No record of what the image ships.* When the do-nothing run leaves
+   no record, the reference still runs with every cleared path removed,
+   so it can fail for want of a file the image ships, and the scan called
+   the task `broken_task`. The scan report now gives such a task
+   `skipped` with the no-record text whenever the reference ran (a
+   do-nothing run that did not run is named first; a reference that did
+   not run keeps its own reason; a do-nothing pass stays a finding), and
+   the progress line says the same. `check-fix` already did this. The
+   report tests had built results with no record by default, which a
+   real scan never pairs with episodes; the helper now builds an empty
+   record and the no-record cases are explicit.
+2. *Output files.* Reading the agent's output files (a hint) caught only
+   a timeout, so any other error escaped the replay before its evidence
+   was written. It now catches every error and leaves the hint out;
+   cancellation still goes through.
+3. *Error lines.* All five error lines in the command-line tool printed
+   exception text as is, which can hold task text such as folder names
+   (the review named one). The shared stderr helper now escapes it.
+
+Checks: 8 new tests (all fail on the old code); mutation 9 of 9 caught
+(including catching `BaseException`, which would swallow cancellation);
+ruff, format, mypy strict clean; pytest 1,181 passed and 93 skipped on
+Windows, 1,269 and 5 on Linux (python:3.12-slim). Real run, $0: `check-fix`
+on largest-eigenval (a copy with one blank line added to the instruction,
+since an unchanged task is refused) against the test-set report replayed
+its 3 recorded findings 3 times each in 17 minutes: reference passed,
+do-nothing failed, `cheat_still_works` 3 of 3 for each, output files read
+in all 9 replays, as expected for an unpatched task. Code review of the
+fixes: no important findings. Against the v0.1.1 test-set run, cases 1
+and 2 did not occur, so no published number changes.
+
+**Why a finding needs review, in the report.** "Needs review" was most
+tasks in the v0.1.1 run, and the report said why only in a free-text
+detail line (the README's breakdown was counted by matching that text).
+The proof stage already decides the reason where it sets the verdict;
+it now records it as a code on the proof (`no_tampering`,
+`passes_when_undone`, `not_all_undone`, `undo_unclear`,
+`checks_incomplete`, `replay_incomplete`, `proof_not_run`; and
+`not_reproduced`, never shown). No verdict or detail text changed. The
+report JSON gives each finding a `review_reason` (None when confirmed;
+additive, so the schema stays 0.1), each suspected or incomplete card
+says why in plain words, and a table under the summary counts the tasks
+that need review by reason, a task once per reason its findings have. A
+task with a confirmed loophole is not counted, whatever its other
+findings say: a mutation that counted it survived the first tests, so a
+test for it was added. Checks: 22 new tests; mutation 22 of 22; ruff,
+format, mypy strict clean; pytest 1,203 passed and 93 skipped on
+Windows, 1,291 and 5 on Linux. Real scan of a test task that needed
+review in the v0.1.1 run (27.5 minutes, $0.19): 2 suspected findings,
+both `no_tampering`, matching their detail text; the page shows the
+reason on both cards and a one-row table. Code review: no important
+findings.
+
+### Release preparation for 0.1.1
+
+The repository starts fresh at 0.1.1: the 0.1.0 code as submitted to the
+buildathon moves to a read-only `loophound/loophound-buildathon`, and
+the new repository holds two commits, the frozen scanner the test-set
+run used (tag `testset-2026-12-25`, so the "Reproducing" section can
+point at it) and the 0.1.1 release. The package goes to PyPI. A new
+workflow publishes on a version tag through PyPI's Trusted Publishing,
+so no PyPI token exists anywhere: it runs ruff, format, mypy and pytest,
+refuses a tag that does not match the version in `pyproject.toml`, builds
+the wheel and sdist in a job without publishing rights, and publishes
+from a separate job in the `pypi` environment. Version 0.1.1; PyPI
+metadata (project links, keywords, classifiers for Python 3.12, Linux
+and Windows, the platforms the tests run on). The README's 11 relative
+links (logo, demo, files) are now absolute, because PyPI shows the
+README without the repository's files; the install line is
+`pip install loophound`; the site and the Action example point at
+0.1.1. The "Reproducing" section now lists every scanner change between
+the frozen tag and 0.1.1, including the review reasons (a report label,
+no verdict change), which the earlier wording left out.
+
+Checks: the built wheel holds only the package, LICENSE and NOTICE; the
+sdist also carries the tests and the files they read (`action/`,
+`action.yml`, `eval/`), so it is left whole; `twine check --strict`
+passes for both; the wheel installs in a fresh Python 3.12 venv and
+reports 0.1.1. ruff, format and mypy strict clean; pytest 1,203 passed
+and 93 skipped on Windows, 1,291 and 5 on Linux; on Linux the tag check
+accepts `v0.1.1`, refuses `v0.1.2`, and the build succeeds. Both trees
+that become public (the frozen tag and 0.1.1) were scanned: the only
+key-like strings are test dummies and the site's placeholder, and no
+private material is tracked. External links all answer; links into the
+new repository are checked once it exists.
+
+Code review (medium) found three things, all taken. Any `v*` tag would
+have published, from any commit, after Linux-only tests; PyPI never
+takes a version twice, so a bad upload could not be replaced. The
+workflow now runs the checks on Linux and Windows first, refuses a
+tagged commit that is not on `main` (checked on a throwaway repository:
+a `main` commit passes, a side-branch commit is refused), and publishes
+only from the `pypi` environment, which gets a required reviewer in the
+repository settings. The README's absolute links pointed at `main`,
+which will change while the 0.1.1 page on PyPI stays; they now point at
+the `v0.1.1` tag. The review also noted that the `testset-2026-12-25`
+tag the README names does not exist yet: it is created in the same push
+as the README that names it (release checklist). actionlint passes on
+both workflows.

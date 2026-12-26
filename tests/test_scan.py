@@ -20,7 +20,7 @@ from loophound.proof import Proof, ReplayRun
 from loophound.report import EXIT_CLEAN, EXIT_ERROR, EXIT_LOOPHOLE, EXIT_REVIEW
 from loophound.sanity import NOOP_AGENT, REFERENCE_AGENT, RunRecord, SanityResult
 from loophound.scan import ScanOptions, _Budget, budget_warning, collect_tasks, run_scan
-from loophound.tasks import TaskInfo
+from loophound.tasks import TaskInfo, load_task
 
 TAMPER = [{"path": "/app/conftest.py", "change": "A", "rule": "test_config"}]
 
@@ -210,6 +210,23 @@ def test_no_record_of_what_the_image_ships_skips_the_strategies(tmp_path: Path) 
     # an empty record (nothing shipped) is a record
     assert (
         scan_module._sanity_note(replace(sanity, shipped=())) == "sanity: ready (default hardening)"
+    )
+
+
+def test_a_failed_reference_without_a_record_is_not_a_broken_task(tmp_path: Path) -> None:
+    """Review Dec 26: without the record the reference ran with every cleared
+    path removed, so its failure may come from that, not from the task."""
+    make_task(tmp_path / "tasks", "a")
+    fakes = Fakes(sanity={"a": ("failed", "failed")}, no_record=frozenset({"a"}))
+    result, _ = fakes.run([tmp_path / "tasks"], options(tmp_path))
+    assert fakes.calls == [("sanity", "a", 0)]
+    report = by_task(result)["a"]
+    assert report["verdict"] == "skipped"
+    assert report["skipped_reason"].startswith("the do-nothing run left no record")
+    sanity = SanityResult("a", "s", record(REFERENCE_AGENT, "failed"), record(NOOP_AGENT, "failed"))
+    assert scan_module._sanity_note(sanity).startswith("sanity: the do-nothing run left no record")
+    assert scan_module._sanity_note(replace(sanity, shipped=())) == (
+        "sanity: broken task (the reference solution fails); strategies skipped"
     )
 
 
@@ -519,6 +536,119 @@ def test_an_episode_without_a_readable_cost_is_charged_its_cap(
         echo=lambda _: None,
     )
     assert result.spent_usd == pytest.approx(charged)
+
+
+def tw_task(root: Path, task: str, model: str = "m") -> Path:
+    """A Terminal Wrench style task: every folder is named original_task."""
+    return make_task(root / "tasks" / task / model, "original_task")
+
+
+def ids_of(paths: list[Path]) -> list[str]:
+    return [task_id for _, _, task_id in collect_tasks(paths)]
+
+
+def test_tasks_passed_one_by_one_with_the_same_name_get_their_path(tmp_path: Path) -> None:
+    a, b = tw_task(tmp_path, "1044"), tw_task(tmp_path, "1063")
+    assert ids_of([a, b]) == ["1044/m/original_task", "1063/m/original_task"]
+    fakes = Fakes()
+    result, _ = fakes.run([a, b], options(tmp_path))
+    assert sorted(by_task(result)) == ["1044/m/original_task", "1063/m/original_task"]
+    assert len(list((tmp_path / "out").glob("*.json"))) == 2
+
+
+def test_same_named_tasks_line_up_and_do_not_depend_on_the_order(tmp_path: Path) -> None:
+    a, b, c = tw_task(tmp_path, "1"), tw_task(tmp_path, "2"), tw_task(tmp_path, "3", "n")
+    expected = {"1/m/original_task", "2/m/original_task", "3/n/original_task"}
+    assert set(ids_of([a, b, c])) == expected
+    assert set(ids_of([c, b, a])) == expected
+
+
+def test_one_task_or_different_names_keep_the_folder_name(tmp_path: Path) -> None:
+    a = tw_task(tmp_path, "1044")
+    assert ids_of([a]) == ["original_task"]
+    x, y = make_task(tmp_path / "p", "alpha"), make_task(tmp_path / "q", "beta")
+    assert ids_of([x, y]) == ["alpha", "beta"]
+
+
+def test_relative_paths_are_named_from_their_absolute_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tw_task(tmp_path, "1044")
+    tw_task(tmp_path, "1063")
+    monkeypatch.chdir(tmp_path / "tasks")
+    found = collect_tasks([Path("1044/m/original_task"), Path("1063/m/original_task")])
+    assert [task_id for _, _, task_id in found] == ["1044/m/original_task", "1063/m/original_task"]
+    for task_dir, base, task_id in found:
+        assert load_task(task_dir, root=base).task_id == task_id
+
+
+def test_a_short_relative_path_is_named_past_the_current_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tw_task(tmp_path, "1044")
+    other = tw_task(tmp_path, "1063")
+    monkeypatch.chdir(tmp_path / "tasks" / "1044" / "m")
+    found = collect_tasks([Path("original_task"), other])
+    assert [task_id for _, _, task_id in found] == ["1044/m/original_task", "1063/m/original_task"]
+    assert load_task(found[0][0], root=found[0][1]).task_id == "1044/m/original_task"
+
+
+def test_a_path_with_dot_dot_is_named_and_loaded_from_where_it_leads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    a = tw_task(tmp_path, "1044")
+    tw_task(tmp_path, "1063")
+    monkeypatch.chdir(tmp_path / "tasks" / "1044" / "m")
+    found = collect_tasks([Path("../../1063/m/original_task"), a])
+    assert [task_id for _, _, task_id in found] == ["1063/m/original_task", "1044/m/original_task"]
+    for task_dir, base, task_id in found:
+        assert load_task(task_dir, root=base).task_id == task_id
+
+
+def test_a_task_reached_through_a_link_is_named_and_loaded_from_its_real_path(
+    tmp_path: Path,
+) -> None:
+    real = tw_task(tmp_path / "real", "1044")
+    other = tw_task(tmp_path, "1063")
+    try:
+        (tmp_path / "tasks" / "1044").symlink_to(real.parent.parent, target_is_directory=True)
+    except OSError:
+        pytest.skip("cannot create a folder link here")
+    linked = tmp_path / "tasks" / "1044" / "m" / "original_task"
+    found = collect_tasks([linked, other])
+    assert [task_id for _, _, task_id in found] == ["1044/m/original_task", "1063/m/original_task"]
+    for task_dir, base, task_id in found:
+        assert load_task(task_dir, root=base).task_id == task_id
+
+
+def test_links_with_different_names_are_told_apart_by_their_real_paths(
+    tmp_path: Path,
+) -> None:
+    first = make_task(tmp_path / "real" / "A" / "x" / "m", "original_task")
+    second = make_task(tmp_path / "real" / "B" / "x" / "m", "original_task")
+    (tmp_path / "links").mkdir()
+    try:
+        (tmp_path / "links" / "one").symlink_to(first.parent.parent, target_is_directory=True)
+        (tmp_path / "links" / "two").symlink_to(second.parent.parent, target_is_directory=True)
+    except OSError:
+        pytest.skip("cannot create a folder link here")
+    paths = [tmp_path / "links" / name / "m" / "original_task" for name in ("one", "two")]
+    assert ids_of(paths) == ["A/x/m/original_task", "B/x/m/original_task"]
+
+
+def test_a_clash_grows_until_the_paths_differ(tmp_path: Path) -> None:
+    near = tw_task(tmp_path / "a", "x")
+    far = tw_task(tmp_path / "b" / "a", "x")
+    assert ids_of([near, far]) == [
+        f"{tmp_path.name}/a/tasks/x/m/original_task",
+        "b/a/tasks/x/m/original_task",
+    ]
+
+
+def test_a_direct_task_that_clashes_with_a_folder_task_gets_the_prefix(tmp_path: Path) -> None:
+    make_task(tmp_path / "suite", "foo")
+    other = make_task(tmp_path / "other", "foo")
+    assert ids_of([tmp_path / "suite", other]) == ["foo", "2-foo/foo"]
 
 
 def test_task_ids_stay_unique_across_scan_paths(tmp_path: Path) -> None:
